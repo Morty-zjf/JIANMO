@@ -1,0 +1,36 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# PyCharm / IDE
+.idea/
+*.iml
+
+# Local secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Local runtime artifacts
+logs/
+artifacts/
+checkpoints/
+data/processed/
+
+# Raw data stays local until source and redistribution rights are confirmed
+data/raw/*
+!data/raw/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
