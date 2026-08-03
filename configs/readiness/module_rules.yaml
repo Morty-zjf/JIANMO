@@ -1,0 +1,11 @@
+{
+  "config_version": "readiness_d2_v1",
+  "modules": {
+    "M03": {"required": ["product_id", "market", "price"], "optional": ["rating", "review_count"], "metrics": {"market_baseline": ["product_id", "market", "price"], "rating_distribution": ["rating"], "review_count_distribution": ["review_count"]}},
+    "M04": {"required": ["review_text"], "optional": ["rating", "review_time", "product_id", "market"], "metrics": {"review_text_analysis": ["review_text"], "rating_distribution": ["rating"], "time_distribution": ["review_time"], "product_level_claims": ["product_id"], "market_level_claims": ["market"]}},
+    "M05": {"required": ["market", "document_type", "effective_date", "content_ref"], "optional": [], "metrics": {"compliance_evidence": ["market", "document_type", "effective_date", "content_ref"]}},
+    "M06": {"required": ["weight_kg", "length_cm", "width_cm", "height_cm"], "optional": ["has_battery", "contains_liquid"], "metrics": {"physical_fit": ["weight_kg", "length_cm", "width_cm", "height_cm"]}},
+    "M07": {"required": ["selling_price", "purchase_cost", "currency"], "optional": [], "metrics": {"unit_economics": ["selling_price", "purchase_cost", "currency"]}},
+    "M08": {"required": ["average_daily_sales", "demand_stddev", "lead_time_days", "service_level"], "optional": ["on_hand_units"], "metrics": {"safety_stock": ["average_daily_sales", "demand_stddev", "lead_time_days", "service_level"], "inventory_coverage": ["on_hand_units"]}}
+  }
+}
