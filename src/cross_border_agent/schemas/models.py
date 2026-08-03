@@ -1,0 +1,621 @@
+"""Validated, serializable domain contracts defined in ``docs/DataSchema.md``."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field, fields
+from datetime import date, datetime
+from decimal import Decimal
+from enum import StrEnum
+from types import UnionType
+from typing import Any, Generic, TypeVar, Union, get_args, get_origin, get_type_hints
+from uuid import UUID
+
+
+class RunMode(StrEnum):
+    MODULE_ANALYSIS = "module_analysis"
+    FULL_DECISION = "full_decision"
+
+
+class ModuleCode(StrEnum):
+    M03 = "M03"
+    M04 = "M04"
+    M05 = "M05"
+    M06 = "M06"
+    M07 = "M07"
+    M08 = "M08"
+
+
+class DataAvailability(StrEnum):
+    AVAILABLE = "available"
+    PARTIALLY_AVAILABLE = "partially_available"
+    PLANNED = "planned"
+    UNAVAILABLE = "unavailable"
+    REQUIRES_AUTHORIZATION = "requires_authorization"
+    REQUIRES_MANUAL_INPUT = "requires_manual_input"
+
+
+class ReadinessStatus(StrEnum):
+    READY = "ready"
+    DEGRADED = "degraded"
+    BLOCKED = "blocked"
+
+
+class EvidenceStatus(StrEnum):
+    SUFFICIENT = "sufficient"
+    LIMITED = "limited"
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+
+
+class GateScope(StrEnum):
+    MODULE_SCOPE = "module_scope"
+    FULL_DECISION_SCOPE = "full_decision_scope"
+
+
+class RecommendationStatus(StrEnum):
+    ENTER = "enter"
+    PILOT = "pilot"
+    HOLD = "hold"
+    REJECT = "reject"
+    INSUFFICIENT_DATA = "insufficient_data"
+
+
+class ValueStatus(StrEnum):
+    KNOWN = "known"
+    UNKNOWN = "unknown"
+    NOT_AVAILABLE = "not_available"
+    NOT_APPLICABLE = "not_applicable"
+
+
+class ValueOrigin(StrEnum):
+    OBSERVED = "observed"
+    USER_DECLARED = "user_declared"
+    CALCULATED = "calculated"
+    ESTIMATED = "estimated"
+    STANDARD_DEMO = "standard_demo"
+
+
+class DataBasis(StrEnum):
+    REAL_OBSERVATION = "real_observation"
+    MANUAL_SCENARIO = "manual_scenario"
+    STANDARD_DEMO = "standard_demo"
+
+
+class ReportType(StrEnum):
+    MODULE_REPORT = "module_report"
+    DECISION_REPORT = "decision_report"
+    GAP_REPORT = "gap_report"
+
+
+class ReportReviewStatus(StrEnum):
+    NEEDS_REVIEW = "needs_review"
+    ACCEPTED = "accepted"
+    CHANGES_REQUESTED = "changes_requested"
+    DATA_REQUESTED = "data_requested"
+    REJECTED = "rejected"
+    SUPERSEDED = "superseded"
+
+
+class BusinessStatus(StrEnum):
+    DRAFT = "draft"
+    WAITING_FOR_INPUT = "waiting_for_input"
+    ANALYZABLE = "analyzable"
+    ANALYZED = "analyzed"
+    NEEDS_REVIEW = "needs_review"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    SUPERSEDED = "superseded"
+
+
+class ApprovalAction(StrEnum):
+    ACCEPT = "accept"
+    REQUEST_CHANGES = "request_changes"
+    REQUEST_DATA = "request_data"
+    REJECT = "reject"
+    CREATE_SCENARIO = "create_scenario"
+
+
+class IssueSeverity(StrEnum):
+    INFO = "info"
+    WARNING = "warning"
+    ERROR = "error"
+    BLOCKING = "blocking"
+
+
+class RiskLevel(StrEnum):
+    UNKNOWN = "unknown"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    PROHIBITED = "prohibited"
+
+
+class ExecutionStatus(StrEnum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    SKIPPED = "skipped"
+
+
+def _serialize(value: Any) -> Any:
+    if isinstance(value, SchemaModel):
+        return value.to_dict()
+    if isinstance(value, (UUID, Decimal, datetime, date, StrEnum)):
+        return str(value)
+    if isinstance(value, list):
+        return [_serialize(item) for item in value]
+    if isinstance(value, dict):
+        return {str(_serialize(key)): _serialize(item) for key, item in value.items()}
+    return value
+
+
+def _parse(value: Any, annotation: Any) -> Any:
+    if value is None:
+        return None
+    origin, args = get_origin(annotation), get_args(annotation)
+    if origin in (Union, UnionType):
+        return next((_parse(value, arg) for arg in args if arg is not type(None)), value)
+    if origin is list:
+        return [_parse(item, args[0]) for item in value]
+    if origin is dict:
+        return {_parse(key, args[0]): _parse(item, args[1]) for key, item in value.items()}
+    if origin is TypedValue:
+        parsed = dict(value)
+        if parsed["value"] is not None:
+            parsed["value"] = _parse(parsed["value"], args[0])
+        return TypedValue.from_dict(parsed)
+    if origin is not None:
+        return value
+    if annotation is Decimal:
+        return Decimal(value)
+    if annotation is UUID:
+        return UUID(value)
+    if annotation is datetime:
+        return datetime.fromisoformat(value)
+    if annotation is date:
+        return date.fromisoformat(value)
+    if isinstance(annotation, type) and issubclass(annotation, StrEnum):
+        return annotation(value)
+    if isinstance(annotation, type) and issubclass(annotation, SchemaModel):
+        return annotation.from_dict(value)
+    return value
+
+
+@dataclass
+class SchemaModel:
+    """Small standard-library model base with explicit validation hooks."""
+
+    def to_dict(self) -> dict[str, Any]:
+        return _serialize(asdict(self))
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]):
+        hints = get_type_hints(cls)
+        return cls(
+            **{
+                item.name: _parse(data[item.name], hints[item.name])
+                for item in fields(cls)
+                if item.name in data
+            }
+        )
+
+
+T = TypeVar("T")
+
+
+@dataclass
+class TypedValue(SchemaModel, Generic[T]):
+    value: T | None
+    status: ValueStatus
+    origin: ValueOrigin
+    source_ref: UUID | None = None
+    as_of: datetime | None = None
+
+    def __post_init__(self) -> None:
+        if (self.status is ValueStatus.KNOWN) != (self.value is not None):
+            raise ValueError("known status requires a value; non-known values must be null")
+
+
+@dataclass
+class MoneyValue(SchemaModel):
+    amount: Decimal | None
+    currency: str | None
+    status: ValueStatus
+    origin: ValueOrigin
+    source_ref: UUID | None = None
+    as_of: datetime | None = None
+
+    def __post_init__(self) -> None:
+        if (self.status is ValueStatus.KNOWN) != (self.amount is not None):
+            raise ValueError("known status requires an amount; non-known amounts must be null")
+        if self.amount is not None and not self.currency:
+            raise ValueError("currency is required when amount is known")
+
+
+@dataclass
+class AnalysisScope(SchemaModel):
+    claim_scope: str
+    target_market: str | None = None
+    category: str | None = None
+    keyword: str | None = None
+    dataset_scope: str | None = None
+    period_start: datetime | None = None
+    period_end: datetime | None = None
+    filters: dict[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.period_start and self.period_end and self.period_end < self.period_start:
+            raise ValueError("period_end must not precede period_start")
+
+
+@dataclass
+class CandidateProduct(SchemaModel):
+    candidate_id: UUID
+    name: str
+    purchase_cost: MoneyValue
+    weight_kg: TypedValue[Decimal]
+    length_cm: TypedValue[Decimal]
+    width_cm: TypedValue[Decimal]
+    height_cm: TypedValue[Decimal]
+    has_battery: TypedValue[bool]
+    contains_liquid: TypedValue[bool]
+    is_magnetic: TypedValue[bool]
+    is_fragile: TypedValue[bool]
+    source_ref: UUID
+    sku_or_model: str | None = None
+    features: list[str] = field(default_factory=list)
+
+
+@dataclass
+class PriceScenario(SchemaModel):
+    price_scenario_id: UUID
+    label: str
+    selling_price: MoneyValue
+    basis: str
+    market_result_id: UUID | None = None
+    assumption_ids: list[UUID] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.basis not in {"user_declared", "market_benchmark"}:
+            raise ValueError("invalid price scenario basis")
+        if self.basis == "market_benchmark" and self.market_result_id is None:
+            raise ValueError("market benchmark requires market_result_id")
+
+
+@dataclass
+class AnalysisRequest(SchemaModel):
+    task_id: UUID
+    scenario_id: UUID
+    request_version: int
+    run_mode: RunMode
+    objective: str
+    scope: AnalysisScope
+    requested_by: str
+    requested_at: datetime
+    parent_scenario_id: UUID | None = None
+    selected_module: ModuleCode | None = None
+    candidate_product: CandidateProduct | None = None
+    price_scenarios: list[PriceScenario] = field(default_factory=list)
+    report_audience: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.request_version < 1:
+            raise ValueError("request_version must start at 1")
+        if self.run_mode is RunMode.MODULE_ANALYSIS and self.selected_module is None:
+            raise ValueError("module_analysis requires selected_module")
+        if self.run_mode is RunMode.FULL_DECISION and self.selected_module is not None:
+            raise ValueError("full_decision requires selected_module to be null")
+        if self.run_mode is RunMode.FULL_DECISION and (
+            not self.scope.target_market or not self.scope.category
+        ):
+            raise ValueError("full_decision requires target_market and category")
+
+
+@dataclass
+class DataSource(SchemaModel):
+    source_id: UUID
+    source_name: str
+    source_type: str
+    official: bool | None
+    real_time: bool
+    license_or_permission: str
+    retrieved_at: datetime
+    data_version: str
+    market: str | None = None
+    owner: str | None = None
+    effective_from: date | None = None
+    effective_to: date | None = None
+
+    def __post_init__(self) -> None:
+        if self.source_type not in {
+            "user_upload",
+            "authorized_api",
+            "authoritative_public",
+            "internal",
+            "manual_input",
+            "demo",
+        }:
+            raise ValueError("invalid source_type")
+        if self.source_type == "demo" and self.real_time:
+            raise ValueError("demo sources must not be real_time")
+
+
+@dataclass
+class DataAsset(SchemaModel):
+    asset_id: UUID
+    source_id: UUID
+    data_kind: str
+    uri: str
+    format: str
+    content_hash: str
+    schema_version: str
+    byte_size: int
+    created_at: datetime
+    row_count: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.data_kind not in {
+            "products",
+            "reviews",
+            "policy_documents",
+            "logistics_rates",
+            "cost_rates",
+            "inventory_inputs",
+            "supplier_specs",
+        }:
+            raise ValueError("invalid data_kind")
+        if self.byte_size < 0 or self.row_count is not None and self.row_count < 0:
+            raise ValueError("counts must not be negative")
+
+
+@dataclass
+class DataProfile(SchemaModel):
+    field_count: int
+    missing_ratio_by_field: dict[str, Decimal]
+    duplicate_ratio: Decimal
+    invalid_ratio_by_field: dict[str, Decimal]
+    association_coverage: dict[str, Decimal]
+    time_min: datetime | None = None
+    time_max: datetime | None = None
+    language_distribution: dict[str, Decimal] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        ratios = [
+            self.duplicate_ratio,
+            *self.missing_ratio_by_field.values(),
+            *self.invalid_ratio_by_field.values(),
+            *self.association_coverage.values(),
+            *self.language_distribution.values(),
+        ]
+        if self.field_count < 0 or any(item < 0 or item > 1 for item in ratios):
+            raise ValueError("counts and ratios are out of range")
+
+
+@dataclass
+class CleanDataset(SchemaModel):
+    clean_dataset_id: UUID
+    source_asset_ids: list[UUID]
+    data_kind: str
+    uri: str
+    content_hash: str
+    schema_version: str
+    record_count: int
+    rejected_record_count: int
+    profile: DataProfile | None
+    created_at: datetime
+    transformation_ids: list[UUID] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if not self.source_asset_ids:
+            raise ValueError("source_asset_ids must not be empty")
+        if self.record_count < 0 or self.rejected_record_count < 0:
+            raise ValueError("record counts must not be negative")
+
+
+@dataclass
+class DataReadinessResult(SchemaModel):
+    readiness_id: UUID
+    task_id: UUID
+    scenario_id: UUID
+    module: ModuleCode
+    status: ReadinessStatus
+    validation_config_version: str
+    evaluated_at: datetime
+    clean_data_refs: list[UUID] = field(default_factory=list)
+    available_metrics: list[str] = field(default_factory=list)
+    disabled_metrics: list[str] = field(default_factory=list)
+    warning_ids: list[UUID] = field(default_factory=list)
+    error_ids: list[UUID] = field(default_factory=list)
+    transformation_ids: list[UUID] = field(default_factory=list)
+    llm_calls: int = 0
+
+    def __post_init__(self) -> None:
+        if self.llm_calls != 0:
+            raise ValueError("readiness llm_calls must be 0")
+        if self.status in {ReadinessStatus.READY, ReadinessStatus.DEGRADED} and (
+            not self.clean_data_refs or not self.available_metrics
+        ):
+            raise ValueError("ready/degraded requires available data and metrics")
+        if self.status is ReadinessStatus.DEGRADED and not (
+            self.warning_ids or self.disabled_metrics
+        ):
+            raise ValueError("degraded requires a warning or disabled metric")
+
+
+@dataclass
+class ModuleInputHeader(SchemaModel):
+    task_id: UUID
+    scenario_id: UUID
+    request_version: int
+    run_mode: RunMode
+    module: ModuleCode
+    scope: AnalysisScope
+    readiness_id: UUID
+    config_version: str
+    as_of: datetime
+
+
+@dataclass
+class ModuleResultHeader(SchemaModel):
+    result_id: UUID
+    task_id: UUID
+    scenario_id: UUID
+    request_version: int
+    module: ModuleCode
+    run_mode: RunMode
+    readiness_status: ReadinessStatus
+    data_basis: DataBasis
+    evidence_status: EvidenceStatus
+    calculated_at: datetime
+    result_hash: str
+    evidence_ids: list[UUID] = field(default_factory=list)
+    assumption_ids: list[UUID] = field(default_factory=list)
+    warning_ids: list[UUID] = field(default_factory=list)
+    error_ids: list[UUID] = field(default_factory=list)
+    disabled_metrics: list[str] = field(default_factory=list)
+    prohibited_claims: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.evidence_status is EvidenceStatus.SUFFICIENT and not self.evidence_ids:
+            raise ValueError("sufficient evidence requires evidence_ids")
+
+
+@dataclass
+class Evidence(SchemaModel):
+    evidence_id: UUID
+    task_id: UUID
+    scenario_id: UUID
+    evidence_type: str
+    source_ref: UUID
+    locator: str
+    summary: str
+    content_hash: str
+    module: ModuleCode | None = None
+    observed_value: str | None = None
+    authority_level: str | None = None
+    effective_at: date | None = None
+    retrieved_at: datetime | None = None
+    supports_claim_ids: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Assumption(SchemaModel):
+    assumption_id: UUID
+    task_id: UUID
+    scenario_id: UUID
+    field_path: str
+    value: str
+    basis: DataBasis
+    provided_by: str
+    provided_at: datetime
+    unit: str | None = None
+    source_ref: UUID | None = None
+
+
+@dataclass
+class Issue(SchemaModel):
+    issue_id: UUID
+    code: str
+    severity: IssueSeverity
+    message: str
+    created_at: datetime
+    module: ModuleCode | None = None
+    field_path: str | None = None
+    source_ref: UUID | None = None
+    affected_metric_ids: list[str] = field(default_factory=list)
+    remediation: str | None = None
+
+
+@dataclass
+class ModuleExecution(SchemaModel):
+    module: ModuleCode
+    status: ExecutionStatus
+    readiness_id: UUID | None = None
+    result_id: UUID | None = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    failure_issue_id: UUID | None = None
+
+    def __post_init__(self) -> None:
+        if self.status is ExecutionStatus.COMPLETED and self.result_id is None:
+            raise ValueError("completed execution requires result_id")
+        if self.status is ExecutionStatus.FAILED and self.failure_issue_id is None:
+            raise ValueError("failed execution requires failure_issue_id")
+
+
+@dataclass
+class Runtime(SchemaModel):
+    run_id: UUID
+    status: ExecutionStatus
+    current_stage: str
+    module_executions: dict[ModuleCode, ModuleExecution]
+    llm_calls_total: int
+    data_processing_llm_calls: int
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    local_ml_run_ids: list[UUID] = field(default_factory=list)
+    operation_counts: dict[str, int] = field(default_factory=dict)
+    stage_timings_ms: dict[str, int] = field(default_factory=dict)
+    data_versions: dict[UUID, str] = field(default_factory=dict)
+    config_versions: dict[str, str] = field(default_factory=dict)
+    token_usage: dict[str, int] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.llm_calls_total < 0 or self.data_processing_llm_calls != 0:
+            raise ValueError("invalid LLM call counts")
+
+
+@dataclass
+class ProductResearchState(SchemaModel):
+    state_version: int
+    request: AnalysisRequest
+    business_status: BusinessStatus
+    runtime: Runtime
+    updated_at: datetime
+    data_asset_refs: list[UUID] = field(default_factory=list)
+    clean_dataset_refs: list[UUID] = field(default_factory=list)
+    readiness_by_module: dict[ModuleCode, UUID] = field(default_factory=dict)
+    module_result_ids: dict[ModuleCode, UUID] = field(default_factory=dict)
+    gate_result_ids: list[UUID] = field(default_factory=list)
+    decision_id: UUID | None = None
+    report_ids: list[UUID] = field(default_factory=list)
+    current_report_id: UUID | None = None
+    approval_ids: list[UUID] = field(default_factory=list)
+    evidence_ids: list[UUID] = field(default_factory=list)
+    assumption_ids: list[UUID] = field(default_factory=list)
+    warning_ids: list[UUID] = field(default_factory=list)
+    error_ids: list[UUID] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.state_version < 1:
+            raise ValueError("state_version must be positive")
+        if self.request.run_mode is RunMode.MODULE_ANALYSIS and set(self.readiness_by_module) - {
+            self.request.selected_module
+        }:
+            raise ValueError("module state may only contain selected module")
+
+
+@dataclass
+class Lineage(SchemaModel):
+    lineage_id: UUID
+    artifact_type: str
+    artifact_id: UUID
+    input_ids: list[UUID]
+    input_hashes: dict[UUID, str]
+    config_versions: dict[str, str]
+    output_hash: str
+    created_at: datetime
+
+
+# The concise implementation names above retain the exact public contract names
+# used by DataSchema for callers and serialized artifact documentation.
+DataSourceDescriptor = DataSource
+DataAssetRef = DataAsset
+CleanDatasetRef = CleanDataset
+EvidenceItem = Evidence
+AssumptionRecord = Assumption
+IssueRecord = Issue
+RuntimeRecord = Runtime
+ModuleExecutionRecord = ModuleExecution
+LineageRecord = Lineage
