@@ -138,6 +138,14 @@ class ExecutionStatus(StrEnum):
     SKIPPED = "skipped"
 
 
+class MLPurpose(StrEnum):
+    EMBEDDING = "embedding"
+    CLUSTERING = "clustering"
+    CLASSIFICATION = "classification"
+    LANGUAGE_DETECTION = "language_detection"
+    ANOMALY_DETECTION = "anomaly_detection"
+
+
 def _serialize(value: Any) -> Any:
     if isinstance(value, SchemaModel):
         return value.to_dict()
@@ -606,6 +614,98 @@ class Lineage(SchemaModel):
     config_versions: dict[str, str]
     output_hash: str
     created_at: datetime
+
+
+@dataclass
+class LocalMLRunMetadata(SchemaModel):
+    ml_run_id: UUID
+    purpose: MLPurpose
+    model_name: str
+    model_version: str
+    parameters: dict[str, Any]
+    random_seed: int | None
+    input_dataset_hash: str
+    sample_count: int
+    vector_dimension: int | None
+    quality_metrics: dict[str, Decimal | None]
+    applicable_languages: list[str]
+    started_at: datetime
+    completed_at: datetime
+    llm_calls: int = 0
+
+    def __post_init__(self) -> None:
+        if self.llm_calls != 0 or self.sample_count < 0:
+            raise ValueError("invalid local ML metadata")
+        if self.completed_at < self.started_at:
+            raise ValueError("local ML completion must not precede start")
+        if self.purpose is MLPurpose.EMBEDDING and self.vector_dimension is None:
+            raise ValueError("embedding metadata requires vector dimension")
+        if self.purpose is MLPurpose.CLUSTERING and self.random_seed is None:
+            raise ValueError("clustering metadata requires random seed")
+
+
+@dataclass
+class ReviewInsightInput(SchemaModel):
+    header: ModuleInputHeader
+    review_dataset_ref: UUID
+    text_field: str
+    rating_field: str | None
+    ml_config_version: str
+    representative_sample_limit: int
+
+    def __post_init__(self) -> None:
+        if self.header.module is not ModuleCode.M04:
+            raise ValueError("review insight input requires M04 header")
+        if self.text_field != "review_text":
+            raise ValueError("review text field must use normalized review_text")
+        if self.rating_field not in {None, "rating"}:
+            raise ValueError("review rating field must use normalized rating")
+        if not self.ml_config_version or self.representative_sample_limit < 1:
+            raise ValueError("review ML configuration is incomplete")
+
+
+@dataclass
+class ReviewTopic(SchemaModel):
+    topic_id: str
+    cluster_id: str | None
+    name: str | None
+    sentiment: str
+    sample_count: int
+    sample_ratio: Decimal
+    keywords: list[str]
+    representative_review_ids: list[str]
+    average_rating: Decimal | None
+
+    def __post_init__(self) -> None:
+        if self.sentiment not in {"positive", "negative", "mixed", "unknown"}:
+            raise ValueError("invalid review topic sentiment")
+        if self.sample_count < 0 or not Decimal("0") <= self.sample_ratio <= Decimal("1"):
+            raise ValueError("invalid review topic sample statistics")
+
+
+@dataclass
+class ReviewInsightResult(SchemaModel):
+    review_count: int
+    rating_distribution: dict[str, Decimal] | None
+    topics: list[ReviewTopic]
+    positive_topic_ids: list[str]
+    negative_topic_ids: list[str]
+    unclassified_ratio: Decimal
+    ml_run_ids: list[UUID]
+    product_association_coverage: Decimal
+    market_association_coverage: Decimal
+    prohibited_claims: list[str]
+    llm_calls: int = 0
+
+    def __post_init__(self) -> None:
+        if self.review_count < 0 or self.llm_calls != 0:
+            raise ValueError("invalid review insight result")
+        if not Decimal("0") <= self.unclassified_ratio <= Decimal("1"):
+            raise ValueError("invalid unclassified ratio")
+        if not Decimal("0") <= self.product_association_coverage <= Decimal("1"):
+            raise ValueError("invalid product association coverage")
+        if not Decimal("0") <= self.market_association_coverage <= Decimal("1"):
+            raise ValueError("invalid market association coverage")
 
 
 # The concise implementation names above retain the exact public contract names
