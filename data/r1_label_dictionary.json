@@ -1,0 +1,9 @@
+{
+    "schema_version": "r1_label_dictionary_v1",
+    "field": "label",
+    "definition_status": "unknown",
+    "definitions": {},
+    "annotation_process": "unknown",
+    "allowed_uses": [],
+    "restriction": "Do not interpret, train on, or report label values until their definition and permitted use are confirmed."
+}

@@ -1,0 +1,56 @@
+{
+    "schema_version": "r1_asset_governance_v1",
+    "asset": {
+        "snapshot_version": "r1-local-poc-20260803",
+        "local_path": "data/raw/shopee_comment_datasets_annotated.csv",
+        "sha256": "d79f9a8fea246b19a377124ec77a2708ef67dd8b5454c44872ccee13c1b26fb5",
+        "byte_size": 7685141,
+        "headers": ["Username", "Rating", "Date and Time", "Comment", "label"],
+        "physical_line_count": 131246,
+        "logical_csv_record_count": 50290,
+        "source_type": "user_provided_local_snapshot",
+        "source": "user-provided local POC snapshot",
+        "acquisition_method": "user-provided local file",
+        "official": false,
+        "real_time": false
+    },
+    "license": {
+        "permission_status": "confirmed_local_poc_only",
+        "allowed_uses": ["local_poc_analysis"],
+        "redistribution": "prohibited",
+        "commercial_use": "unknown",
+        "confirmation_basis": "user confirmation for the current testing stage"
+    },
+    "scope": {
+        "language": "unknown",
+        "market": "unknown",
+        "review_time_range": "unknown",
+        "collection_time": "unknown",
+        "collection_scope": "unknown",
+        "claim_scope": "current_dataset_only"
+    },
+    "privacy": {
+        "potential_pii_fields": ["Username"],
+        "treatment": "exclude Username from normalized outputs, evaluation artifacts, and reports",
+        "raw_snapshot_distribution": "prohibited"
+    },
+    "quality_expectations": {
+        "missing_contract_fields": ["product_id", "market"],
+        "expected_readiness": "degraded",
+        "expected_association_coverage": {"market": 0, "product_id": 0},
+        "prohibited_claims": [
+            "product_level_review_claims",
+            "market_level_review_claims",
+            "market_or_product_extrapolation"
+        ]
+    },
+    "fixed_evaluation_slice": {
+        "selection_rule": "CSV logical records 1, 100, and 1000; hashes use canonical JSON with sorted keys and UTF-8 encoding",
+        "record_hashes": {
+            "1": "00f092e7c2c2c44124def5fb199a4f1d1d5369b0d1f956a50f67308ec5cf9b7f",
+            "100": "4418841b1389e5d53c9cd7f9c11fa87a48691cfffe748f0fb86428b4632638a2",
+            "1000": "63e32dbf17ed093ad8076b90f97841c277f9c67c0a65d3d1c5d4f347945fc674"
+        },
+        "contains_raw_review_content": false
+    }
+}
