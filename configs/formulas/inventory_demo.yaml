@@ -1,0 +1,8 @@
+{
+  "config_version": "inventory_formula_demo_v1",
+  "approved": true,
+  "demo_only": true,
+  "z_value": "2.0",
+  "unit_rounding": "ceil",
+  "coverage_decimal_places": 2
+}

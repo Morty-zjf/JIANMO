@@ -1,0 +1,14 @@
+{
+  "basis": "standard_demo",
+  "average_daily_sales": "10",
+  "demand_stddev": "3",
+  "lead_time_days": "4",
+  "service_level": "0.97725",
+  "on_hand_units": "120",
+  "expected": {
+    "average_daily_sales": "10",
+    "safety_stock_units": "12",
+    "reorder_point_units": "52",
+    "inventory_coverage_days": "12.00"
+  }
+}

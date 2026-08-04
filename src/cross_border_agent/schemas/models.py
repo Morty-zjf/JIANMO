@@ -825,6 +825,75 @@ class ReviewInsightResult(SchemaModel):
             raise ValueError("invalid market association coverage")
 
 
+@dataclass
+class InventoryInputRecord(SchemaModel):
+    inventory_input_id: UUID
+    candidate_id: UUID
+    basis: DataBasis
+    average_daily_sales: TypedValue[Decimal]
+    demand_stddev: TypedValue[Decimal]
+    lead_time_days: TypedValue[Decimal]
+    service_level: TypedValue[Decimal]
+    on_hand_units: TypedValue[Decimal] | None
+    source_ref: UUID
+    in_transit_units: TypedValue[Decimal] | None = None
+    minimum_order_qty: TypedValue[Decimal] | None = None
+    period_start: date | None = None
+    period_end: date | None = None
+
+    def __post_init__(self) -> None:
+        for field_name in ("average_daily_sales", "demand_stddev", "on_hand_units"):
+            value = getattr(self, field_name)
+            if value is not None and value.value is not None and value.value < 0:
+                raise ValueError(f"{field_name} must not be negative")
+        if self.lead_time_days.value is not None and self.lead_time_days.value <= 0:
+            raise ValueError("lead_time_days must be positive")
+        service_level = self.service_level.value
+        if service_level is not None and not Decimal("0") <= service_level <= Decimal("1"):
+            raise ValueError("service_level must be between 0 and 1")
+        if self.period_start and self.period_end and self.period_end < self.period_start:
+            raise ValueError("period_end must not precede period_start")
+
+
+@dataclass
+class InventoryAnalysisInput(SchemaModel):
+    header: ModuleInputHeader
+    inventory_input_ref: UUID
+    formula_config_version: str
+    rounding_rule: str
+
+    def __post_init__(self) -> None:
+        if self.header.module is not ModuleCode.M08:
+            raise ValueError("inventory analysis input requires M08")
+        if not self.formula_config_version or not self.rounding_rule:
+            raise ValueError("inventory formula configuration is required")
+
+
+@dataclass
+class InventoryAnalysisResult(SchemaModel):
+    header: ModuleResultHeader
+    average_daily_sales: TypedValue[Decimal]
+    safety_stock_units: TypedValue[Decimal]
+    reorder_point_units: TypedValue[Decimal]
+    inventory_coverage_days: TypedValue[Decimal]
+    service_level: TypedValue[Decimal]
+    lead_time_days: TypedValue[Decimal]
+    formula_trace: dict[str, str]
+    business_validity: str
+    claim_limit: str
+    llm_calls: int = 0
+
+    def __post_init__(self) -> None:
+        if self.business_validity not in {
+            "validated_for_scenario",
+            "function_only",
+            "not_evaluable",
+        }:
+            raise ValueError("invalid inventory business validity")
+        if not self.formula_trace or not self.claim_limit or self.llm_calls != 0:
+            raise ValueError("inventory result requires trace, claim limit, and zero LLM calls")
+
+
 # The concise implementation names above retain the exact public contract names
 # used by DataSchema for callers and serialized artifact documentation.
 DataSourceDescriptor = DataSource
