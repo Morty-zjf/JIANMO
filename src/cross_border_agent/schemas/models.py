@@ -894,6 +894,90 @@ class InventoryAnalysisResult(SchemaModel):
             raise ValueError("inventory result requires trace, claim limit, and zero LLM calls")
 
 
+@dataclass
+class ProductRecord(SchemaModel):
+    product_id: str
+    market: str
+    category: str
+    title: str
+    seller_id: str
+    brand: str | None
+    price: MoneyValue
+    rating: Decimal | None
+    review_count: int | None
+    source_ref: UUID
+    collected_at: datetime
+    sold_count: int | None = None
+
+    def __post_init__(self) -> None:
+        if not all((self.product_id, self.market, self.category, self.title, self.seller_id)):
+            raise ValueError("product identity fields are required")
+        if (
+            self.price.status is not ValueStatus.KNOWN
+            or self.price.amount is None
+            or self.price.amount < 0
+        ):
+            raise ValueError("product price must be known and non-negative")
+        if self.rating is not None and not Decimal("0") <= self.rating <= Decimal("5"):
+            raise ValueError("rating must be between 0 and 5")
+        if any(value is not None and value < 0 for value in (self.review_count, self.sold_count)):
+            raise ValueError("product counts must not be negative")
+
+
+@dataclass
+class DistributionBucket(SchemaModel):
+    lower_bound: Decimal | None
+    upper_bound: Decimal | None
+    count: int
+    ratio: Decimal
+
+
+@dataclass
+class DistributionSummary(SchemaModel):
+    count: int
+    minimum: Decimal | None
+    maximum: Decimal | None
+    mean: Decimal | None
+    median: Decimal | None
+    p25: Decimal | None
+    p75: Decimal | None
+    buckets: list[DistributionBucket]
+    unit: str | None
+
+
+@dataclass
+class MarketBenchmarkInput(SchemaModel):
+    header: ModuleInputHeader
+    product_dataset_ref: UUID
+    candidate_price_scenarios: list[PriceScenario]
+    grouping_keys: list[str]
+    sample_filters: dict[str, str]
+
+    def __post_init__(self) -> None:
+        if self.header.module is not ModuleCode.M03:
+            raise ValueError("market benchmark input requires M03")
+
+
+@dataclass
+class MarketBenchmarkResult(SchemaModel):
+    header: ModuleResultHeader
+    sample_count: int
+    sample_definition: str
+    price_distribution: DistributionSummary | None
+    rating_distribution: DistributionSummary | None
+    review_count_distribution: DistributionSummary | None
+    sold_count_distribution: DistributionSummary | None
+    brand_concentration: Decimal | None
+    seller_concentration: Decimal | None
+    competition_metrics: dict[str, Decimal]
+    candidate_price_positions: dict[UUID, Decimal | None]
+    llm_calls: int = 0
+
+    def __post_init__(self) -> None:
+        if self.sample_count < 0 or not self.sample_definition or self.llm_calls != 0:
+            raise ValueError("invalid market benchmark result")
+
+
 # The concise implementation names above retain the exact public contract names
 # used by DataSchema for callers and serialized artifact documentation.
 DataSourceDescriptor = DataSource

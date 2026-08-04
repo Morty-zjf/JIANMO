@@ -1,0 +1,12 @@
+{
+  "basis": "standard_demo",
+  "real_time": false,
+  "license_or_permission": "controlled_technical_demo",
+  "scope": "Synthetic, controlled technical fixture; not representative of any marketplace.",
+  "products": [
+    {"product_id":"demo-1","market":"PH","category":"demo","title":"Demo A","seller_id":"seller-1","brand":"brand-a","price":{"amount":"10","currency":"PHP","status":"known","origin":"standard_demo"},"rating":"4.0","review_count":10,"source_ref":"00000000-0000-0000-0000-000000000001","collected_at":"2026-08-04T00:00:00+00:00"},
+    {"product_id":"demo-2","market":"PH","category":"demo","title":"Demo B","seller_id":"seller-2","brand":"brand-a","price":{"amount":"20","currency":"PHP","status":"known","origin":"standard_demo"},"rating":"4.5","review_count":20,"source_ref":"00000000-0000-0000-0000-000000000001","collected_at":"2026-08-04T00:00:00+00:00"},
+    {"product_id":"demo-3","market":"PH","category":"demo","title":"Demo C","seller_id":"seller-1","brand":"brand-b","price":{"amount":"30","currency":"PHP","status":"known","origin":"standard_demo"},"rating":"5.0","review_count":30,"source_ref":"00000000-0000-0000-0000-000000000001","collected_at":"2026-08-04T00:00:00+00:00"},
+    {"product_id":"demo-4","market":"PH","category":"demo","title":"Demo D","seller_id":"seller-3","brand":"brand-c","price":{"amount":"40","currency":"PHP","status":"known","origin":"standard_demo"},"rating":"4.5","review_count":40,"source_ref":"00000000-0000-0000-0000-000000000001","collected_at":"2026-08-04T00:00:00+00:00"}
+  ]
+}
