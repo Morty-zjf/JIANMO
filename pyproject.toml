@@ -9,6 +9,7 @@ description = "Cross-border product intelligence agent"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "langgraph==1.2.10",
     "scikit-learn==1.6.1",
     "sentence-transformers==3.4.1",
     "torch==2.6.0",
