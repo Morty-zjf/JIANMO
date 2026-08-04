@@ -209,6 +209,27 @@ class SchemaModel:
         )
 
 
+@dataclass
+class ApprovalRecord(SchemaModel):
+    """Immutable record of one explicit review action against one report version."""
+
+    approval_id: UUID
+    report_id: UUID
+    report_version: int
+    report_hash: str
+    actor_id: str
+    action: ApprovalAction
+    explicit_confirmation: bool
+    comment: str | None
+    change_requests: list[str]
+    requested_data: list[str]
+    rejection_reason: str | None
+    resulting_status: ReportReviewStatus
+    created_scenario_id: UUID | None
+    idempotency_key: str
+    decided_at: datetime
+
+
 T = TypeVar("T")
 
 
