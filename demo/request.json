@@ -1,0 +1,16 @@
+{
+  "request_version": "d1_request_v1",
+  "run_mode": "full_decision",
+  "keyword": "portable blender",
+  "target_market": "PH",
+  "category": "small kitchen appliance",
+  "purchase_cost": {"amount": "12.50", "currency": "USD"},
+  "weight_kg": "0.7",
+  "dimensions_cm": {"length": "22", "width": "10", "height": "10"},
+  "target_price_range": {"minimum": "1200", "maximum": "2000", "currency": "PHP"},
+  "product_attributes": {"has_battery": true, "battery_type": "unknown", "battery_capacity_mah": null},
+  "data_basis": "standard_demo",
+  "demo_only": true,
+  "real_time": false,
+  "claim_limit": "Controlled technical demo only; not a Philippines market or business recommendation."
+}

@@ -1,0 +1,11 @@
+{
+  "package_version": "d2_three_state_v1",
+  "fixtures": {
+    "ready_reviews.csv": {"expected_status": "ready"},
+    "degraded_reviews_no_links.csv": {"expected_status": "degraded", "disabled_metrics": ["product_linkage", "market_linkage"]},
+    "blocked_reviews_ambiguous_mapping.csv": {"expected_status": "blocked", "issue_code": "FIELD_MAPPING_REQUIRED"},
+    "blocked_inventory_missing_core.json": {"expected_status": "blocked", "issue_code": "REQUIRED_FIELD_MISSING"},
+    "degraded_inventory_no_on_hand.json": {"expected_status": "degraded", "unknown_fields": ["inventory_coverage_days"]},
+    "corrupt_csv.csv": {"expected_status": "input_error", "issue_code": "CSV_PARSE_ERROR"}
+  }
+}

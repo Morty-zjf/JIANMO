@@ -1,0 +1,21 @@
+{
+  "config_version": "inventory_formula_demo_v1",
+  "basis": "standard_demo",
+  "demo_only": true,
+  "real_time": false,
+  "business_validity": "function_only",
+  "claim_limit": "仅证明公式功能，不构成真实备货建议",
+  "average_daily_sales": "10",
+  "demand_stddev": "3",
+  "lead_time_days": "4",
+  "service_level": "0.97725",
+  "z_value": "2.0",
+  "on_hand_units": "120",
+  "unit_rounding": "ceil",
+  "coverage_decimal_places": 2,
+  "expected": {
+    "safety_stock_units": "12",
+    "reorder_point_units": "52",
+    "inventory_coverage_days": "12.00"
+  }
+}

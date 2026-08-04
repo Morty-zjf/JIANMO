@@ -1,0 +1,2 @@
+rule_id,market,volumetric_divisor,max_weight_kg,rate_per_kg,currency,battery_handling,source_type,effective_date,real_time
+demo_ground_v1,PH,5000,2,10,DEMO,manual_review_required,demo,2026-01-01,false

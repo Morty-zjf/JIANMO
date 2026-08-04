@@ -1,0 +1,9 @@
+cost_type,amount,currency,required,as_of,source_type,real_time
+purchase,12.50,USD,true,2026-08-04,demo,false
+international_logistics,150,PHP,true,2026-08-04,demo,false
+platform_fee,80,PHP,true,2026-08-04,demo,false
+payment_fee,32,PHP,true,2026-08-04,demo,false
+return_cost,40,PHP,true,2026-08-04,demo,false
+tax,25,PHP,true,2026-08-04,demo,false
+packaging,20,PHP,true,2026-08-04,demo,false
+exchange_rate,56,PHP_per_USD,true,2026-08-04,demo,false

@@ -1,0 +1,5 @@
+product_id,market,category,title,seller_id,brand,price,currency,rating,review_count,source_type,collected_at,real_time
+pb-001,PH,small kitchen appliance,Demo portable blender compact,seller-a,DemoBlend,1299,PHP,4.2,36,demo,2026-08-04T00:00:00+00:00,false
+pb-002,PH,small kitchen appliance,Demo portable blender travel,seller-b,KitchenDemo,1499,PHP,4.4,52,demo,2026-08-04T00:00:00+00:00,false
+pb-003,PH,small kitchen appliance,Demo portable blender bottle,seller-c,DemoBlend,1699,PHP,4.1,24,demo,2026-08-04T00:00:00+00:00,false
+pb-004,PH,small kitchen appliance,Demo portable blender mini,seller-d,SampleHome,1899,PHP,4.5,41,demo,2026-08-04T00:00:00+00:00,false

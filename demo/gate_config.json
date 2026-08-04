@@ -1,0 +1,13 @@
+{
+  "config_version": "demo_gate_v1",
+  "approved": true,
+  "approval_status": "approved",
+  "demo_only": true,
+  "production_use": "prohibited",
+  "required_modules": ["M03", "M04", "M05", "M06", "M07", "M08"],
+  "require_source_type": ["demo", "controlled_technical_demo"],
+  "require_real_time": false,
+  "allow_function_only_inventory": true,
+  "non_sufficient_action": "insufficient_data",
+  "claim_limit": "Only approves controlled technical-demo gate behavior; not production evidence sufficiency."
+}

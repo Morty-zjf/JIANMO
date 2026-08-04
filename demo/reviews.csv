@@ -1,0 +1,6 @@
+review_id,product_id,market,review_text,rating,review_time,source_type,collected_at,real_time
+rv-001,pb-001,PH,Demo review: compact and easy to clean,5,2026-07-20,demo,2026-08-04T00:00:00+00:00,false
+rv-002,pb-001,PH,Demo review: battery duration is unknown in this fixture,3,2026-07-21,demo,2026-08-04T00:00:00+00:00,false
+rv-003,pb-002,PH,Demo review: blends fruit smoothly,4,2026-07-22,demo,2026-08-04T00:00:00+00:00,false
+rv-004,pb-003,PH,Demo review: cup is convenient for travel,4,2026-07-23,demo,2026-08-04T00:00:00+00:00,false
+rv-005,pb-004,PH,Demo review: charging information needs review,3,2026-07-24,demo,2026-08-04T00:00:00+00:00,false
