@@ -978,6 +978,94 @@ class MarketBenchmarkResult(SchemaModel):
             raise ValueError("invalid market benchmark result")
 
 
+@dataclass
+class PolicyDocument(SchemaModel):
+    document_id: str
+    market: str
+    document_type: str
+    title: str
+    source_identifier: str
+    effective_date: date
+    retrieved_at: datetime
+    content_ref: str
+    content_hash: str
+    authority_level: str
+    source_ref: UUID
+    expiry_date: date | None = None
+    applicable_categories: list[str] = field(default_factory=list)
+
+
+@dataclass
+class ComplianceInput(SchemaModel):
+    header: ModuleInputHeader
+    policy_dataset_ref: UUID
+    target_market: str
+    category: str
+    product_attributes: dict[str, ValueStatus]
+    query_terms: list[str]
+    as_of_date: date
+
+    def __post_init__(self) -> None:
+        if self.header.module is not ModuleCode.M05:
+            raise ValueError("compliance input requires M05")
+
+
+@dataclass
+class ComplianceResult(SchemaModel):
+    header: ModuleResultHeader
+    risk_level: RiskLevel
+    prohibited_flags: list[str]
+    restricted_flags: list[str]
+    certification_requirements: list[str]
+    labeling_requirements: list[str]
+    citation_ids: list[UUID]
+    needs_manual_review: bool
+    effective_date_min: date | None
+    retrieved_at_max: datetime | None
+    llm_calls: int = 0
+
+    def __post_init__(self) -> None:
+        if self.llm_calls != 0:
+            raise ValueError("compliance retrieval llm_calls must be 0")
+
+
+@dataclass
+class LogisticsInput(SchemaModel):
+    header: ModuleInputHeader
+    candidate_product: CandidateProduct
+    logistics_rate_dataset_ref: UUID | None
+    logistics_rule_dataset_ref: UUID | None
+    volumetric_divisor: TypedValue[Decimal] | None
+
+    def __post_init__(self) -> None:
+        if self.header.module is not ModuleCode.M06:
+            raise ValueError("logistics input requires M06")
+
+
+@dataclass
+class ShippingModeAssessment(SchemaModel):
+    shipping_mode: str
+    availability: str
+    reason_codes: list[str]
+    estimated_cost: MoneyValue | None
+    estimated_days: int | None
+    evidence_ids: list[UUID]
+
+
+@dataclass
+class LogisticsResult(SchemaModel):
+    header: ModuleResultHeader
+    actual_weight_kg: TypedValue[Decimal]
+    volumetric_weight_kg: TypedValue[Decimal]
+    chargeable_weight_kg: TypedValue[Decimal]
+    size_class: str | None
+    special_handling_flags: list[str]
+    shipping_modes: list[ShippingModeAssessment]
+    last_mile_risks: list[str]
+    reverse_logistics_risks: list[str]
+    llm_calls: int = 0
+
+
 # The concise implementation names above retain the exact public contract names
 # used by DataSchema for callers and serialized artifact documentation.
 DataSourceDescriptor = DataSource
