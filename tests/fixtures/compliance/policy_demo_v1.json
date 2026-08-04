@@ -1,0 +1,9 @@
+{
+  "basis": "standard_demo",
+  "demo_only": true,
+  "real_time": false,
+  "business_validity": "function_only",
+  "documents": [
+    {"document_id": "demo-ph-battery", "market": "PH", "document_type": "prohibited_product", "title": "Demo battery restriction", "effective_date": "2026-01-01", "content_ref": "demo/policies/ph-battery.md", "content_hash": "demo-ph-battery-v1", "applicable_categories": ["demo"]}
+  ]
+}

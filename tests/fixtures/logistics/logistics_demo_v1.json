@@ -1,1 +1,12 @@
-{"basis":"standard_demo","rule_id":"demo_ground_v1","source":"controlled_technical_demo","real_time":false}
+{
+  "basis": "standard_demo",
+  "demo_only": true,
+  "business_validity": "function_only",
+  "real_time": false,
+  "source": "controlled_technical_demo",
+  "rule_id": "demo_ground_v1",
+  "volumetric_divisor": "5000",
+  "max_weight_kg": "2",
+  "rate_per_kg": "10",
+  "claim_limit": "仅证明物流公式功能，不构成真实承运商覆盖、可运性或报价结论。"
+}

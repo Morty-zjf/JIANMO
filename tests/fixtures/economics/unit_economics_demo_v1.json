@@ -1,0 +1,18 @@
+{
+  "basis": "standard_demo",
+  "demo_only": true,
+  "real_time": false,
+  "business_validity": "function_only",
+  "claim_limit": "仅证明单位经济性公式功能，不构成真实利润、定价或经营建议。",
+  "target_currency": "USD",
+  "exchange_rate": {"from": "PHP", "to": "USD", "rate": "0.02", "as_of": "2026-08-04T00:00:00+00:00"},
+  "scenario": {
+    "selling_price": {"amount": "50.00", "currency": "USD"},
+    "cost_items": [
+      {"name": "purchase", "amount": "20.00", "currency": "USD"},
+      {"name": "shipping", "amount": "5.00", "currency": "USD"},
+      {"name": "platform_fee", "amount": "5.00", "currency": "USD"}
+    ],
+    "expected_contribution_margin": "20.00"
+  }
+}

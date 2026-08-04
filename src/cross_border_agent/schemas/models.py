@@ -1066,6 +1066,57 @@ class LogisticsResult(SchemaModel):
     llm_calls: int = 0
 
 
+@dataclass
+class UnitEconomicsInput(SchemaModel):
+    header: ModuleInputHeader
+    price_scenarios: list[PriceScenario]
+    validated_cost_dataset_ref: UUID
+    target_currency: str
+    exchange_rate_ref: UUID | None = None
+    market_benchmark_result_id: UUID | None = None
+    logistics_result_id: UUID | None = None
+
+    def __post_init__(self) -> None:
+        if (
+            self.header.module is not ModuleCode.M07
+            or not self.price_scenarios
+            or not self.target_currency
+        ):
+            raise ValueError("unit economics requires M07, prices, and target currency")
+        if not any(item.basis == "user_declared" for item in self.price_scenarios):
+            raise ValueError("unit economics requires a user_declared price scenario")
+
+
+@dataclass
+class CostComponentResult(SchemaModel):
+    cost_type: str
+    amount: MoneyValue
+    calculation_basis: str
+    source_ref: UUID
+
+
+@dataclass
+class UnitEconomicsScenarioResult(SchemaModel):
+    price_scenario_id: UUID
+    selling_price: MoneyValue
+    cost_components: list[CostComponentResult]
+    known_cost_total: MoneyValue
+    missing_cost_types: list[str]
+    contribution_margin: MoneyValue
+    contribution_margin_rate: TypedValue[Decimal]
+    break_even_units: TypedValue[Decimal]
+
+
+@dataclass
+class UnitEconomicsModuleResult(SchemaModel):
+    header: ModuleResultHeader
+    target_currency: str
+    scenario_results: list[UnitEconomicsScenarioResult]
+    exchange_rate_source_ref: UUID | None
+    profitable_scenario_ids: list[UUID]
+    llm_calls: int = 0
+
+
 # The concise implementation names above retain the exact public contract names
 # used by DataSchema for callers and serialized artifact documentation.
 DataSourceDescriptor = DataSource

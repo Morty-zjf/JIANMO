@@ -1,8 +1,10 @@
 """TC-12 controlled-demo logistics calculations; no external carrier claims."""
 
+import json
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 from cross_border_agent.schemas import (
@@ -26,6 +28,26 @@ class LogisticsDemoRule:
     volumetric_divisor: Decimal
     max_weight_kg: Decimal
     rate_per_kg: Decimal | None
+    claim_limit: str = "仅证明物流公式功能，不构成真实承运商覆盖、可运性或报价结论。"
+
+
+def load_logistics_demo_rule(path: Path) -> LogisticsDemoRule:
+    """Load a committed, explicitly non-real-time controlled-demo rule."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        payload.get("basis") != "standard_demo"
+        or payload.get("demo_only") is not True
+        or payload.get("business_validity") != "function_only"
+        or payload.get("real_time") is not False
+    ):
+        raise ValueError("CONTRACT_VALIDATION_ERROR: logistics rule must be a controlled demo")
+    return LogisticsDemoRule(
+        payload["rule_id"],
+        Decimal(payload["volumetric_divisor"]),
+        Decimal(payload["max_weight_kg"]),
+        Decimal(payload["rate_per_kg"]),
+        payload["claim_limit"],
+    )
 
 
 @dataclass(frozen=True)
@@ -72,6 +94,17 @@ def assess_logistics_fit(
         )
     volumetric = length_cm * width_cm * height_cm / rule.volumetric_divisor
     chargeable = max(weight_kg, volumetric)
+    if has_battery is None:
+        return LogisticsAssessment(
+            weight_kg,
+            volumetric,
+            chargeable,
+            "unknown",
+            None,
+            ["BATTERY_STATUS_UNKNOWN", rule.rule_id],
+            flags,
+            rule.claim_limit,
+        )
     if has_battery:
         return LogisticsAssessment(
             weight_kg,
@@ -81,7 +114,7 @@ def assess_logistics_fit(
             None,
             ["BATTERY_RESTRICTED", rule.rule_id],
             flags,
-            "Controlled demo only; not carrier coverage.",
+            rule.claim_limit,
         )
     if chargeable > rule.max_weight_kg:
         return LogisticsAssessment(
@@ -92,7 +125,7 @@ def assess_logistics_fit(
             None,
             ["WEIGHT_LIMIT_EXCEEDED", rule.rule_id],
             flags,
-            "Controlled demo only; not carrier coverage.",
+            rule.claim_limit,
         )
     cost = None if rule.rate_per_kg is None else chargeable * rule.rate_per_kg
     return LogisticsAssessment(
@@ -103,7 +136,7 @@ def assess_logistics_fit(
         cost,
         [rule.rule_id],
         flags,
-        "Controlled demo only; not carrier coverage.",
+        rule.claim_limit,
     )
 
 
@@ -122,11 +155,13 @@ def assess_logistics_contract(
         rule=rule,
     )
     source_ref = product.source_ref
+
     def known(value: Decimal) -> TypedValue[Decimal]:
         return TypedValue(value, ValueStatus.KNOWN, ValueOrigin.CALCULATED, source_ref)
 
     def unknown() -> TypedValue[Decimal]:
         return TypedValue(None, ValueStatus.UNKNOWN, ValueOrigin.CALCULATED, source_ref)
+
     header = ModuleResultHeader(
         result_id=uuid5(
             NAMESPACE_URL,
