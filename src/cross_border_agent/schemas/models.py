@@ -529,6 +529,63 @@ class EvidenceGateResult(SchemaModel):
 
 
 @dataclass
+class ReportHeader(SchemaModel):
+    report_id: UUID
+    report_version: int
+    task_id: UUID
+    scenario_id: UUID
+    request_version: int
+    report_type: ReportType
+    review_status: ReportReviewStatus
+    title: str
+    claim_scope: str
+    generated_at: datetime
+    content_ref: str
+    content_hash: str
+    evidence_ids: list[UUID] = field(default_factory=list)
+    assumption_ids: list[UUID] = field(default_factory=list)
+    warning_ids: list[UUID] = field(default_factory=list)
+    prohibited_claims: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.report_version < 1 or self.review_status is not ReportReviewStatus.NEEDS_REVIEW:
+            raise ValueError("new reports must be versioned and needs_review")
+
+
+@dataclass
+class ModuleReport(SchemaModel):
+    header: ReportHeader
+    module: ModuleCode
+    module_result_id: UUID
+    gate_result_id: UUID
+    data_readiness_id: UUID
+    result_summary: dict[str, Any]
+    limitations: list[str]
+    recommended_data_actions: list[str]
+
+    def __post_init__(self) -> None:
+        if self.header.report_type is not ReportType.MODULE_REPORT or not self.result_summary:
+            raise ValueError("module report requires a summary")
+
+
+@dataclass
+class GapReport(SchemaModel):
+    header: ReportHeader
+    gate_result_id: UUID
+    affected_modules: list[ModuleCode]
+    missing_requirements: list[str]
+    available_partial_results: dict[ModuleCode, UUID]
+    next_data_actions: list[str]
+    recommendation: RecommendationStatus | None = None
+
+    def __post_init__(self) -> None:
+        if self.header.report_type is not ReportType.GAP_REPORT:
+            raise ValueError("gap report requires a gap header")
+        if not self.affected_modules or not self.missing_requirements:
+            raise ValueError("gap report requires affected modules and missing requirements")
+
+
+@dataclass
 class Evidence(SchemaModel):
     evidence_id: UUID
     task_id: UUID
