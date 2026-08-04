@@ -59,6 +59,16 @@ class RecommendationStatus(StrEnum):
     INSUFFICIENT_DATA = "insufficient_data"
 
 
+class ScoreDimension(StrEnum):
+    DEMAND = "demand"
+    COMPETITION = "competition"
+    DIFFERENTIATION = "differentiation"
+    PROFITABILITY = "profitability"
+    LOGISTICS = "logistics"
+    COMPLIANCE = "compliance"
+    INVENTORY = "inventory"
+
+
 class ValueStatus(StrEnum):
     KNOWN = "known"
     UNKNOWN = "unknown"
@@ -547,6 +557,82 @@ class EvidenceGateResult(SchemaModel):
                 raise ValueError("module scope may not calculate a decision")
         elif self.module is not None:
             raise ValueError("full decision scope must not select a module")
+
+
+@dataclass
+class ScoreComponent(SchemaModel):
+    dimension: ScoreDimension
+    score: Decimal | None
+    weight: Decimal | None
+    computable: bool
+    reason_codes: list[str]
+    module_result_ids: list[UUID]
+    evidence_ids: list[UUID]
+
+    def __post_init__(self) -> None:
+        if self.computable:
+            if self.score is None or self.weight is None:
+                raise ValueError("computable score components require score and weight")
+            if not self.module_result_ids or not self.evidence_ids:
+                raise ValueError(
+                    "computable score components require result and evidence references"
+                )
+        elif self.score is not None:
+            raise ValueError("non-computable score components must keep score null")
+
+
+@dataclass
+class VetoRecord(SchemaModel):
+    veto_id: UUID
+    rule_id: str
+    triggered: bool
+    reason: str
+    evidence_ids: list[UUID]
+    needs_manual_review: bool
+
+    def __post_init__(self) -> None:
+        if not self.rule_id or not self.reason:
+            raise ValueError("veto records require rule and reason")
+        if self.triggered and not self.evidence_ids:
+            raise ValueError("triggered vetoes require evidence")
+
+
+@dataclass
+class DecisionResult(SchemaModel):
+    decision_id: UUID
+    task_id: UUID
+    scenario_id: UUID
+    request_version: int
+    gate_result_id: UUID
+    score_components: list[ScoreComponent]
+    overall_score: Decimal | None
+    recommendation: RecommendationStatus
+    vetoes: list[VetoRecord]
+    recommended_price_min: MoneyValue | None
+    recommended_price_max: MoneyValue | None
+    recommended_features: list[str]
+    features_to_avoid: list[str]
+    main_risks: list[str]
+    data_gaps: list[str]
+    confidence: Decimal | None
+    scoring_config_version: str
+    calculated_at: datetime
+
+    def __post_init__(self) -> None:
+        if self.request_version < 1 or not self.scoring_config_version:
+            raise ValueError("decision request and scoring configuration are required")
+        if {component.dimension for component in self.score_components} != set(ScoreDimension):
+            raise ValueError("decision results require exactly seven score dimensions")
+        if self.confidence is not None and not Decimal("0") <= self.confidence <= Decimal("1"):
+            raise ValueError("decision confidence must be between 0 and 1")
+        if (
+            self.recommended_price_min is not None
+            and self.recommended_price_max is not None
+            and self.recommended_price_min.amount is not None
+            and self.recommended_price_max.amount is not None
+            and self.recommended_price_min.amount > self.recommended_price_max.amount
+        ):
+            raise ValueError("recommended minimum price must not exceed maximum price")
 
 
 @dataclass

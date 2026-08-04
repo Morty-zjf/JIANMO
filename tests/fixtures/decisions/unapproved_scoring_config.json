@@ -1,0 +1,19 @@
+{
+  "config_version": "demo_scoring_v1",
+  "approved": false,
+  "approval_status": "pending_human_review",
+  "demo_only": true,
+  "production_use": "prohibited",
+  "dimensions": {
+    "demand": {"weight": 0.20, "direction": "higher_is_better", "normalization": {"minimum": 0, "maximum": 100}},
+    "competition": {"weight": 0.15, "direction": "higher_is_better", "normalization": {"minimum": 0, "maximum": 100}},
+    "differentiation": {"weight": 0.20, "direction": "higher_is_better", "normalization": {"minimum": 0, "maximum": 100}},
+    "profitability": {"weight": 0.20, "direction": "higher_is_better", "normalization": {"minimum": 0, "maximum": 100}},
+    "logistics": {"weight": 0.10, "direction": "higher_is_better", "normalization": {"minimum": 0, "maximum": 100}},
+    "compliance": {"weight": 0.10, "direction": "higher_is_better", "normalization": {"minimum": 0, "maximum": 100}},
+    "inventory": {"weight": 0.05, "direction": "higher_is_better", "normalization": {"minimum": 0, "maximum": 100}}
+  },
+  "recommendation_thresholds": {"enter": 80, "pilot": 60, "hold": 40},
+  "veto_rules": [{"rule_id": "prohibited_product", "recommendation": "reject"}, {"rule_id": "module_missing", "recommendation": "insufficient_data"}],
+  "claim_limit": "Unapproved fixture; must not be used to calculate a decision."
+}
