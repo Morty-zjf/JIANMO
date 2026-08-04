@@ -490,6 +490,45 @@ class ModuleResultHeader(SchemaModel):
 
 
 @dataclass
+class EvidenceGateResult(SchemaModel):
+    gate_result_id: UUID
+    task_id: UUID
+    scenario_id: UUID
+    request_version: int
+    scope: GateScope
+    module: ModuleCode | None
+    evidence_status: EvidenceStatus
+    evaluated_module_result_ids: dict[ModuleCode, UUID | None]
+    missing_requirements: list[str]
+    prohibited_claims: list[str]
+    manual_review_issue_ids: list[UUID]
+    confidence_cap: Decimal | None
+    may_generate_report: bool
+    may_calculate_decision: bool
+    rule_config_version: str
+    evaluated_at: datetime
+
+    def __post_init__(self) -> None:
+        if self.request_version < 1 or not self.rule_config_version:
+            raise ValueError("gate request and rule configuration are required")
+        if self.confidence_cap is not None and not Decimal("0") <= self.confidence_cap <= Decimal(
+            "1"
+        ):
+            raise ValueError("confidence cap must be between 0 and 1")
+        if self.scope is GateScope.MODULE_SCOPE:
+            if self.module is None:
+                raise ValueError("module scope requires a selected module")
+            if set(self.evaluated_module_result_ids) != {self.module}:
+                raise ValueError("module scope must only contain the selected module")
+            if self.evaluated_module_result_ids[self.module] is None:
+                raise ValueError("module scope requires a selected module result")
+            if self.may_calculate_decision:
+                raise ValueError("module scope may not calculate a decision")
+        elif self.module is not None:
+            raise ValueError("full decision scope must not select a module")
+
+
+@dataclass
 class Evidence(SchemaModel):
     evidence_id: UUID
     task_id: UUID

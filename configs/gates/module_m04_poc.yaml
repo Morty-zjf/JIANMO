@@ -1,0 +1,9 @@
+{
+  "config_version": "m04_gate_poc_v1",
+  "approved": false,
+  "demo_only": true,
+  "module": "M04",
+  "allowed_licenses": ["local_poc"],
+  "max_source_age_days": 30,
+  "quality_metrics": ["silhouette"]
+}
