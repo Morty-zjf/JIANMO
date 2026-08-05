@@ -676,6 +676,36 @@ class ModuleReport(SchemaModel):
 
 
 @dataclass
+class DecisionReport(SchemaModel):
+    header: ReportHeader
+    full_gate_result_id: UUID
+    module_result_ids: dict[ModuleCode, UUID]
+    decision_id: UUID
+    executive_summary: str
+    market_positioning: str | None
+    product_spec_recommendations: list[str]
+    differentiation_directions: list[str]
+    listing_selling_points: list[str]
+    pricing_summary: str | None
+    strategy_evidence_map: dict[str, list[UUID]]
+    recommended_actions: list[str]
+    limitations: list[str]
+
+    def __post_init__(self) -> None:
+        if self.header.report_type is not ReportType.DECISION_REPORT:
+            raise ValueError("decision report requires a decision header")
+        if set(self.module_result_ids) != set(ModuleCode) or not self.executive_summary:
+            raise ValueError("decision report requires all module results and a summary")
+        strategy_items = {
+            *self.product_spec_recommendations,
+            *self.differentiation_directions,
+            *self.listing_selling_points,
+        }
+        if any(not self.strategy_evidence_map.get(item) for item in strategy_items):
+            raise ValueError("decision report strategies require evidence mappings")
+
+
+@dataclass
 class GapReport(SchemaModel):
     header: ReportHeader
     gate_result_id: UUID

@@ -45,6 +45,7 @@ class FullGateConfig:
     required_modules: set[ModuleCode]
     allowed_source_types: set[str]
     require_real_time: bool
+    technical_demo_sufficient: bool
 
 
 def load_module_gate_config(path: Path) -> ModuleGateConfig:
@@ -78,6 +79,7 @@ def load_full_gate_config(path: Path) -> FullGateConfig:
             required_modules={ModuleCode(value) for value in payload["required_modules"]},
             allowed_source_types=set(payload["require_source_type"]),
             require_real_time=bool(payload["require_real_time"]),
+            technical_demo_sufficient=bool(payload.get("technical_demo_sufficient", False)),
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError("CONTRACT_VALIDATION_ERROR: invalid full gate configuration") from exc

@@ -152,7 +152,7 @@ MUST 项的 `NOT_RUN`、`NOT_EVALUABLE` 或 `WAIVED` 均不能视为通过。
 | AC-DEC-04 | MUST | recommendation 只能取 `enter/pilot/hold/reject/insufficient_data` | 参数化状态/Schema 测试 | 五种合法、其他值全部拒绝 |
 | AC-DEC-05 | MUST | 否决只有结构化规则和有效证据才能触发；证据不足不直接伪造 reject | 命中、未命中、缺证据测试 | VetoRecord 和门禁/建议状态 |
 | AC-DEC-06 | MUST | 生产评分/阈值配置未批准时不产生非 insufficient_data 的真实业务决策 | 缺配置运行 | CONFIG_NOT_APPROVED 或 GapReport |
-| AC-DEC-07 | MUST | Demo 评分状态显著标记为 demo_only，不外推真实进入建议 | D1 报告审查 | claim_scope、limitations |
+| AC-DEC-07 | MUST | Demo 评分状态显著标记为 demo_only，不外推真实进入建议；`technical_demo_sufficient=true` 仅验证技术路径可生成待审查报告 | D1 报告审查 | claim_scope、limitations |
 
 ### 6.3 报告质量
 
@@ -176,7 +176,7 @@ MUST 项的 `NOT_RUN`、`NOT_EVALUABLE` 或 `WAIVED` 均不能视为通过。
 | AC-FLOW-01 | MUST | D1 完整 Demo 实际路径符合 Architecture，M03/M04/M05/M06/M08 可并行 | 端到端运行 | 节点起止时间与轨迹 |
 | AC-FLOW-02 | MUST | 完整模式 M07 等待 M03/M06 到达终态，并优先使用可用市场/物流结果 | 正常及一项失败测试 | 输入引用和节点时间 |
 | AC-FLOW-03 | MUST | 所有完整分支终态齐全后才执行 N09F | 注入不同延迟 | join 轨迹，无提前门禁 |
-| AC-FLOW-04 | MUST | sufficient 正常流程产生 DecisionReport(needs_review) 并在 N12W 暂停 | D1 正常运行 | report、interrupt、Checkpoint |
+| AC-FLOW-04 | MUST | sufficient 正常流程产生 DecisionReport(needs_review) 并在 N12W 暂停；D1 可使用获批的技术演示充分性配置，但报告不得丢失 demo_only 限制 | D1 正常运行 | report、interrupt、Checkpoint |
 
 ### 7.2 数据不足流程
 

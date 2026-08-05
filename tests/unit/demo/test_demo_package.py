@@ -26,6 +26,7 @@ def test_d1_manifest_covers_all_committed_data_assets_with_content_hashes() -> N
         "inventory.json",
         "gate_config.json",
         "scoring_config.json",
+        "score_inputs.json",
     }
 
     assert manifest["package_version"] == "d1_portable_blender_philippines_v1"

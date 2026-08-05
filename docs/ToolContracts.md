@@ -761,7 +761,7 @@ TC-18 只有用户实际审核时才调用；TC-19 只有报告已显式接受�
 2. SC-02 分别为 M03-M08 生成独立 `DataReadinessResult`；
 3. TC-06、SC-04、TC-11、TC-12、TC-13、TC-14 各自产生结构化结果；
 4. TC-15 检查完整范围；
-5. 只有 `sufficient` 时调用 TC-16 并由 SC-11 生成 `DecisionReport`；
+5. 只有 `sufficient` 时调用 TC-16 并由 SC-11 生成 `DecisionReport`；受控 D1 的 `technical_demo_sufficient=true` 只可验证该技术流程，产物必须保留 `demo_only`，不得解释为真实业务决策；
 6. 门禁不足时跳过 TC-16，由 SC-11 生成 `GapReport(recommendation=insufficient_data)`；
 7. 报告统一进入 `needs_review`，等待 TC-18 的显式用户动作；
 8. 只有接受后才允许 TC-19 导出。

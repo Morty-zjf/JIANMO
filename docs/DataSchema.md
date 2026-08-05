@@ -1097,11 +1097,11 @@ flowchart LR
 | DS-08 | 金额跨币种计算必须有带时点的汇率来源 | 对应情景不可计算 |
 | DS-09 | 评论级 `rating` 不得写入 M03 商品级评分分布 | 模块结果无效 |
 | DS-10 | 评论缺 `product_id/market` 时允许 M04 数据集专项，但必须禁止商品/市场外推 | 门禁追加禁止结论 |
-| DS-11 | M07 至少一个售价情景来自 M01 用户声明；M02 只校验成本/费率可用性 | 输入契约失败 |
+| DS-11 | M07 至少一个售价情景来自 M01 用户声明；受控 D1 技术演示可使用 `demo/request.json` 中显式标记 `demo_only` 的虚拟用户声明售价；M02 只校验成本/费率可用性 | 输入契约失败 |
 | DS-12 | M08 `basis=standard_demo` 时 `business_validity=function_only` 且必须包含 Demo 限制 | 结果不得出报告 |
 | DS-13 | 完整门禁非 `sufficient` 时不得创建 `DecisionResult`；`GapReport` 必须使用 `insufficient_data` 且不得出现总分 | 决策/报告无效 |
 | DS-14 | 专项模式不得创建 `DecisionResult`，专项报告不得包含综合评分或完整建议 | 报告验收失败 |
-| DS-15 | `DecisionReport` 必须覆盖 M03-M08 结果和 `sufficient` 完整门禁 | 改为 `GapReport` |
+| DS-15 | `DecisionReport` 必须覆盖 M03-M08 结果和 `sufficient` 完整门禁；仅当已批准的 `technical_demo_sufficient=true` 时，标准 Demo 可满足技术演示门禁，报告仍必须标记 `demo_only`，不得形成真实业务结论 | 改为 `GapReport` |
 | DS-16 | 所有新报告初始状态必须为 `needs_review` | 报告状态重置并记录错误 |
 | DS-17 | 只有显式 `ApprovalAction=accept` 且 `explicit_confirmation=true` 可产生 `accepted` | 保持 `needs_review` |
 | DS-18 | 被修改、补数或新建情景影响的结果必须新建版本，不得覆盖原审批对象 | 版本契约失败 |

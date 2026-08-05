@@ -1,0 +1,16 @@
+{
+  "config_version": "demo_scoring_inputs_v1",
+  "basis": "standard_demo",
+  "demo_only": true,
+  "real_time": false,
+  "claim_limit": "Explicit technical-demo score inputs only; not business-calibrated metrics.",
+  "dimensions": {
+    "demand": {"score": "80", "modules": ["M03", "M04"]},
+    "competition": {"score": "80", "modules": ["M03"]},
+    "differentiation": {"score": "80", "modules": ["M04"]},
+    "profitability": {"score": "80", "modules": ["M07"]},
+    "logistics": {"score": "80", "modules": ["M06"]},
+    "compliance": {"score": "80", "modules": ["M05"]},
+    "inventory": {"score": "80", "modules": ["M08"]}
+  }
+}

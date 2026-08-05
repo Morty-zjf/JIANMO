@@ -4,14 +4,15 @@
   "demo_only": true,
   "real_time": false,
   "assets": {
-    "request.json": "eac97fc4b8fb4cd1aa1b8c3936d65292399c3e0005dba8620587b6f6867e918c",
+    "request.json": "f46ce9eb57f990e175ada0b7ac64a714f0da3337d76b6176bcee9388be6aa134",
     "products.csv": "0d6361010c05f3265586326233536d7fbe90fb8d08c166ed25d9f71a5b4d3360",
-    "reviews.csv": "495df965216c5f409414c820c79d79ba0106772e81b6aa913506c0ac843d4655",
+    "reviews.csv": "ea27886f44d83ba41284c8fa16e0946ad9f17ceea9fea68139c0821aebae6dd6",
     "policies/portable_blender_ph_demo.md": "6576435aeb475873606737f783c1b36a1ddcdddbe196ce429e52b3d10e6ec016",
     "logistics_rates.csv": "666aaf8f1b45774b00fd026e6f595902e3392089d641d7aba633f4de51f94f1e",
     "cost_rates.csv": "3de49a91690a02f4869e8559c441bb20927d2cdf4d1849edbd3b7bec481b7b1e",
     "inventory.json": "f83981e46f240f6d3a98f8c05cb20bdf59c7e975e1349c7d4465139ac432cd9e",
-    "gate_config.json": "aa20cdd1d21a852f63158bd404029ed0d207b101dedf5009243b2a8e054ddace",
-    "scoring_config.json": "941e84ac11fe9efd0cd199d0a69c3d2c34d248a4d94da23842e74491d236c8cf"
+    "gate_config.json": "b9e318606f2ac5df34dacf2b538ff55b05a92ff23ddeb5a1291c884f42fd76d0",
+    "scoring_config.json": "941e84ac11fe9efd0cd199d0a69c3d2c34d248a4d94da23842e74491d236c8cf",
+    "score_inputs.json": "b02bcd76d94e9fe9930ad388537b3dfee1d55815b987367ef571736bd415f1fb"
   }
 }

@@ -8,6 +8,7 @@
   "weight_kg": "0.7",
   "dimensions_cm": {"length": "22", "width": "10", "height": "10"},
   "target_price_range": {"minimum": "1200", "maximum": "2000", "currency": "PHP"},
+  "technical_demo_price_scenario": {"selling_price": "1600", "currency": "PHP", "basis": "user_declared"},
   "product_attributes": {"has_battery": true, "battery_type": "unknown", "battery_capacity_mah": null},
   "data_basis": "standard_demo",
   "demo_only": true,
