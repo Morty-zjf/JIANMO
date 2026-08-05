@@ -76,9 +76,7 @@ def calculate_inventory_metrics(
     reorder_point = _ceil(sales * lead_time + safety_stock)
     coverage = _coverage(inventory.on_hand_units, sales, config.coverage_decimal_places)
     validity = (
-        "function_only"
-        if inventory.basis is DataBasis.STANDARD_DEMO
-        else "validated_for_scenario"
+        "function_only" if inventory.basis is DataBasis.STANDARD_DEMO else "validated_for_scenario"
     )
     claim_limit = (
         DEMO_CLAIM_LIMIT

@@ -204,8 +204,8 @@ def read_current_report(paths: ApplicationPaths, state: dict[str, object]) -> st
     from cross_border_agent.schemas import ReportHeader
 
     header = ReportHeader.from_dict(header_payload)
-    markdown = ArtifactStore(paths.artifacts_root).resolve(header.content_ref).read_text(
-        encoding="utf-8"
+    markdown = (
+        ArtifactStore(paths.artifacts_root).resolve(header.content_ref).read_text(encoding="utf-8")
     )
     if content_hash(markdown.encode("utf-8")) != header.content_hash:
         raise ValueError("EXPORT_INTEGRITY_ERROR")
@@ -219,9 +219,7 @@ def build_d1_request(actor_id: str, requested_at: datetime) -> AnalysisRequest:
     source_id = uuid4()
 
     def decimal_value(value: str) -> TypedValue[Decimal]:
-        return TypedValue(
-            Decimal(value), ValueStatus.KNOWN, ValueOrigin.STANDARD_DEMO, source_id
-        )
+        return TypedValue(Decimal(value), ValueStatus.KNOWN, ValueOrigin.STANDARD_DEMO, source_id)
 
     def boolean_value(value: bool) -> TypedValue[bool]:
         return TypedValue(value, ValueStatus.KNOWN, ValueOrigin.STANDARD_DEMO, source_id)

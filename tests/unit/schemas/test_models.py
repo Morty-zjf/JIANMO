@@ -100,7 +100,6 @@ def test_readiness_invariants_and_fixed_enums() -> None:
             evaluated_at=NOW,
         )
 
-
     with pytest.raises(ValueError):
         ModuleCode("M09")
 

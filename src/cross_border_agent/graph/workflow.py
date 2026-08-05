@@ -28,9 +28,7 @@ class M04Workflow:
         self._graph = build_m04_graph(dependencies, self._checkpointer)
 
     def run(self, key: str) -> M04WorkflowResult:
-        result = self._graph.invoke(
-            {"state_version": 0}, self._config(key)
-        )
+        result = self._graph.invoke({"state_version": 0}, self._config(key))
         state = self._state(key, result)
         interrupted = "__interrupt__" in result
         if interrupted:

@@ -12,8 +12,16 @@ def build_m04_graph(dependencies: M04Dependencies, checkpointer):  # type: ignor
     nodes = create_nodes(dependencies)
     graph = StateGraph(M04WorkflowState)
     for name in (
-        "initialize", "prepare", "route", "review", "gate", "module_report", "gap_report",
-        "await_review", "apply_user_action", "input_required",
+        "initialize",
+        "prepare",
+        "route",
+        "review",
+        "gate",
+        "module_report",
+        "gap_report",
+        "await_review",
+        "apply_user_action",
+        "input_required",
     ):
         graph.add_node(name, nodes[name])
     graph.add_edge(START, "initialize")
@@ -34,9 +42,7 @@ def build_m04_graph(dependencies: M04Dependencies, checkpointer):  # type: ignor
     return graph.compile(checkpointer=checkpointer)
 
 
-def build_full_decision_graph(
-    dependencies: FullDecisionDependencies, checkpointer
-):  # type: ignore[no-untyped-def]
+def build_full_decision_graph(dependencies: FullDecisionDependencies, checkpointer):  # type: ignore[no-untyped-def]
     """Compose the existing module executors; the Graph owns no business algorithm."""
     nodes = create_full_nodes(dependencies)
     graph = StateGraph(FullDecisionWorkflowState)

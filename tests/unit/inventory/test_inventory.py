@@ -46,20 +46,20 @@ def _input(**overrides: object) -> tuple[InventoryAnalysisInput, InventoryInputR
     record = InventoryInputRecord(**record_values)  # type: ignore[arg-type]
     return (
         InventoryAnalysisInput(
-        header=ModuleInputHeader(
-            task_id=uuid4(),
-            scenario_id=uuid4(),
-            request_version=1,
-            run_mode=RunMode.MODULE_ANALYSIS,
-            module=ModuleCode.M08,
-            scope=AnalysisScope(claim_scope="standard formula verification"),
-            readiness_id=uuid4(),
-            config_version="inventory_formula_demo_v1",
-            as_of=NOW,
-        ),
-        inventory_input_ref=record.inventory_input_id,
-        formula_config_version="inventory_formula_demo_v1",
-        rounding_rule="ceil_units; coverage_days=2dp_half_up",
+            header=ModuleInputHeader(
+                task_id=uuid4(),
+                scenario_id=uuid4(),
+                request_version=1,
+                run_mode=RunMode.MODULE_ANALYSIS,
+                module=ModuleCode.M08,
+                scope=AnalysisScope(claim_scope="standard formula verification"),
+                readiness_id=uuid4(),
+                config_version="inventory_formula_demo_v1",
+                as_of=NOW,
+            ),
+            inventory_input_ref=record.inventory_input_id,
+            formula_config_version="inventory_formula_demo_v1",
+            rounding_rule="ceil_units; coverage_days=2dp_half_up",
         ),
         record,
     )
@@ -128,6 +128,9 @@ def test_standard_demo_cannot_be_represented_as_a_real_business_result() -> None
     restored = InventoryAnalysisInput.from_dict(analysis_input.to_dict())
 
     assert inventory.basis is DataBasis.STANDARD_DEMO
-    assert calculate_inventory_metrics(
-        restored, inventory, config_path=CONFIG_PATH, calculated_at=NOW
-    ).business_validity == "function_only"
+    assert (
+        calculate_inventory_metrics(
+            restored, inventory, config_path=CONFIG_PATH, calculated_at=NOW
+        ).business_validity
+        == "function_only"
+    )

@@ -252,9 +252,7 @@ def _d1_request() -> AnalysisRequest:
     source_id = uuid4()
 
     def known_decimal(value: str) -> TypedValue[Decimal]:
-        return TypedValue(
-            Decimal(value), ValueStatus.KNOWN, ValueOrigin.STANDARD_DEMO, source_id
-        )
+        return TypedValue(Decimal(value), ValueStatus.KNOWN, ValueOrigin.STANDARD_DEMO, source_id)
 
     def known_bool(value: bool) -> TypedValue[bool]:
         return TypedValue(value, ValueStatus.KNOWN, ValueOrigin.STANDARD_DEMO, source_id)

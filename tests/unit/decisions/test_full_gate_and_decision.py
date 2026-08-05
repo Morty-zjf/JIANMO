@@ -129,7 +129,9 @@ def test_decision_rejects_only_vetoes_with_registered_evidence() -> None:
 
 def test_decision_rejects_unapproved_config_and_missing_dimension_without_averaging() -> None:
     with pytest.raises(ValueError, match="CONFIG_NOT_APPROVED"):
-        calculate_opportunity_decision(**_decision_inputs(config_path=UNAPPROVED_SCORING_CONFIG_PATH))
+        calculate_opportunity_decision(
+            **_decision_inputs(config_path=UNAPPROVED_SCORING_CONFIG_PATH)
+        )
 
     incomplete = _decision_inputs()
     incomplete["score_inputs"].pop(ScoreDimension.INVENTORY)

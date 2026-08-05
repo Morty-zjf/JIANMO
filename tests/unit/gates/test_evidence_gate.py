@@ -169,7 +169,7 @@ def _inputs(
                 applicable_languages=["en"],
                 started_at=NOW,
                 completed_at=NOW,
-            )
+            ),
         ],
         "config_path": CONFIG_PATH,
         "evaluated_at": NOW,

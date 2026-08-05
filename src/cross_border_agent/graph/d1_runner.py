@@ -346,6 +346,7 @@ class D1FullModuleRunner:
                 ValueOrigin.STANDARD_DEMO,
                 self._source.source_id,
             )
+
         inventory_id = uuid5(NAMESPACE_URL, f"{self._request.task_id}:d1-inventory")
         inventory = InventoryInputRecord(
             inventory_id,

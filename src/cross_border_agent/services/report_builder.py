@@ -137,8 +137,7 @@ def build_full_decision_report(
         generated_at,
     )
     summary = (
-        f"Demo recommendation: {decision.recommendation.value}; "
-        f"score: {decision.overall_score}."
+        f"Demo recommendation: {decision.recommendation.value}; score: {decision.overall_score}."
     )
     return (
         DecisionReport(

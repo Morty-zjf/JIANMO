@@ -10,9 +10,7 @@ def append_unique(existing: list[str], incoming: list[str]) -> list[str]:
     return [*existing, *(value for value in incoming if value not in existing)]
 
 
-def merge_mapping(
-    existing: dict[str, object], incoming: dict[str, object]
-) -> dict[str, object]:
+def merge_mapping(existing: dict[str, object], incoming: dict[str, object]) -> dict[str, object]:
     """Merge independent module writes without dropping parallel branches."""
     return {**existing, **incoming}
 

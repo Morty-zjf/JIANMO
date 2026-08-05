@@ -1,4 +1,5 @@
 """TC-18 local immutable approval audit."""
+
 from __future__ import annotations
 
 import json

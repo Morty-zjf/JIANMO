@@ -18,10 +18,17 @@ from cross_border_agent.tools.report_export import export_approved_report
 
 def _report(markdown: str = "# report") -> ReportHeader:
     return ReportHeader(
-        report_id=uuid4(), report_version=1, task_id=uuid4(), scenario_id=uuid4(),
-        request_version=1, report_type=ReportType.MODULE_REPORT,
-        review_status=ReportReviewStatus.NEEDS_REVIEW, title="report", claim_scope="test",
-        generated_at=datetime.now(timezone.utc), content_ref="artifact://report",
+        report_id=uuid4(),
+        report_version=1,
+        task_id=uuid4(),
+        scenario_id=uuid4(),
+        request_version=1,
+        report_type=ReportType.MODULE_REPORT,
+        review_status=ReportReviewStatus.NEEDS_REVIEW,
+        title="report",
+        claim_scope="test",
+        generated_at=datetime.now(timezone.utc),
+        content_ref="artifact://report",
         content_hash=content_hash(markdown.encode()),
     )
 

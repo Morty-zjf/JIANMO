@@ -38,7 +38,9 @@ def test_read_rejects_tampered_content_and_metadata_version_mismatch(tmp_path) -
         store.read(clean, metadata_version="v2")
 
 
-@pytest.mark.parametrize("uri", ["artifact://raw_data/v1/../secret", "artifact://raw_data/v1/abc/extra"])
+@pytest.mark.parametrize(
+    "uri", ["artifact://raw_data/v1/../secret", "artifact://raw_data/v1/abc/extra"]
+)
 def test_resolve_rejects_path_traversal_and_invalid_reference(tmp_path, uri: str) -> None:
     store = ArtifactStore(tmp_path)
 
