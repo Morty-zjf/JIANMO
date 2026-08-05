@@ -25,6 +25,7 @@ dist/
 
 # Local runtime artifacts
 logs/
+runtime/
 artifacts/
 checkpoints/
 data/processed/

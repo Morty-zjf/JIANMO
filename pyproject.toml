@@ -12,6 +12,7 @@ dependencies = [
     "langgraph==1.2.10",
     "scikit-learn==1.6.1",
     "sentence-transformers==3.4.1",
+    "streamlit>=1.61.0",
     "torch==2.6.0",
 ]
 
