@@ -19,5 +19,7 @@ jobs:
         run: uv run ruff format --check src tests
       - name: Static checks
         run: uv run ruff check .
-      - name: Tests
-        run: uv run pytest
+      - name: Self-contained tests
+        run: uv run pytest -m "not local_assets"
+      - name: Collect local-asset tests
+        run: uv run pytest --collect-only -m local_assets

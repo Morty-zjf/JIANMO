@@ -25,6 +25,9 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "local_assets: requires the non-redistributable R1 snapshot and/or pinned local ML model",
+]
 
 [tool.ruff]
 target-version = "py313"

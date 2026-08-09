@@ -39,6 +39,7 @@ from cross_border_agent.tools.review_embeddings import (
 from cross_border_agent.tools.review_insights import calculate_review_insights, name_review_topics
 
 
+@pytest.mark.local_assets
 def test_local_review_analysis_keeps_dataset_scope_and_never_uses_llm(tmp_path: Path) -> None:
     context = _review_context(tmp_path)
     result = analyze_reviews(

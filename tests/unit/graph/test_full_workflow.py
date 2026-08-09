@@ -6,6 +6,8 @@ from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
 
+import pytest
+
 from cross_border_agent.graph.full_workflow import build_d1_full_workflow
 from cross_border_agent.graph.nodes import FullModuleRun
 from cross_border_agent.schemas import (
@@ -60,6 +62,7 @@ def test_d1_factory_assembles_production_workflow_from_real_module_runner(tmp_pa
     assert result.state["report_type"] == "decision_report"
 
 
+@pytest.mark.local_assets
 def test_d1_factory_runs_real_demo_assets_to_a_decision_report(tmp_path: Path) -> None:
     request = _d1_request()
     workflow = build_d1_full_workflow(
@@ -84,6 +87,7 @@ def test_d1_factory_runs_real_demo_assets_to_a_decision_report(tmp_path: Path) -
     assert "demo_only" in report_path.read_text(encoding="utf-8")
 
 
+@pytest.mark.local_assets
 def test_d1_factory_reports_gap_when_real_candidate_inputs_are_missing(tmp_path: Path) -> None:
     request = replace(_d1_request(), candidate_product=None)
     workflow = build_d1_full_workflow(

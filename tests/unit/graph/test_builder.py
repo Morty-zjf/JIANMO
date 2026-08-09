@@ -20,6 +20,7 @@ from cross_border_agent.storage import ArtifactStore
 NOW = datetime(2026, 8, 4, tzinfo=timezone.utc)
 
 
+@pytest.mark.local_assets
 def test_real_r1_slice_runs_degraded_to_interrupt_and_resume_without_reanalysis(
     tmp_path: Path,
 ) -> None:
@@ -76,6 +77,7 @@ def test_blocked_m04_stops_at_input_required_without_review_or_result(tmp_path: 
     assert "report_header" not in result.state
 
 
+@pytest.mark.local_assets
 def test_resume_rejects_stale_approval_without_export(tmp_path: Path) -> None:
     source_path = _r1_slice(tmp_path)
     workflow = M04Workflow(_dependencies(tmp_path, source_path), tmp_path / "checkpoints")
