@@ -78,14 +78,20 @@ def test_registered_r1_mapping_matches_the_known_snapshot_headers() -> None:
         (project_root / "data" / "r1_asset_metadata.json").read_text(encoding="utf-8")
     )
     headers = metadata["asset"]["headers"]
+
+    assert R1_FIELD_MAPPING == {"rating": "Rating", "review_text": "Comment"}
+    assert set(R1_FIELD_MAPPING.values()) <= set(headers)
+
+
+@pytest.mark.local_assets
+def test_registered_r1_workflow_uses_the_local_snapshot() -> None:
+    project_root = Path(__file__).parents[3]
     workflow = build_r1_m04_workflow(
         ApplicationPaths(project_root, project_root / "runtime"),
         "reviewer",
         datetime(2026, 8, 5, tzinfo=timezone.utc),
     )
 
-    assert R1_FIELD_MAPPING == {"rating": "Rating", "review_text": "Comment"}
-    assert set(R1_FIELD_MAPPING.values()) <= set(headers)
     assert workflow.__class__.__name__ == "M04Workflow"
 
 

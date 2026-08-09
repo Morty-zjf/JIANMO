@@ -1,10 +1,10 @@
-# JIANMO｜跨境商品智能决策支持系统
+# 跨境商品智能决策支持 Agent
 
 [![Quality](https://github.com/Morty-zjf/JIANMO/actions/workflows/quality.yml/badge.svg)](https://github.com/Morty-zjf/JIANMO/actions/workflows/quality.yml)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB)
 ![Status](https://img.shields.io/badge/status-technical_demo-orange)
 
-JIANMO 是一个面向跨境新品分析的决策支持 Agent。它把原本分散在市场、用户、政策、物流、利润和库存环节的判断组织成一条工作流，帮助分析人员回答：**这个商品是否值得进入目标市场，为什么，以及当前证据还缺什么。**
+这是一个面向跨境新品分析的决策支持 Agent。它把原本分散在市场、用户、政策、物流、利润和库存环节的判断组织成一条工作流，帮助分析人员回答：**这个商品是否值得进入目标市场，为什么，以及当前证据还缺什么。**
 
 系统最终输出 `enter`、`pilot`、`hold`、`reject` 或 `insufficient_data`，但不会让大模型凭语言感觉给出建议。数据计算、证据门禁、七维评分、否决规则和最终建议全部由确定性 Python 与版本化配置完成；当前 D1 演示的实际 LLM 调用次数为 `0`。
 
@@ -14,7 +14,7 @@ JIANMO 是一个面向跨境新品分析的决策支持 Agent。它把原本分�
 
 一个跨境候选商品通常需要市场、运营、合规、物流、财务和供应链分别判断。信息分散时，很容易只看到销量却忽略利润，只看到评论却不知道样本范围，或者在物流费用、政策证据和库存参数缺失时仍然给出明确结论。
 
-JIANMO 将这些判断汇合成一份可复核的决策材料，重点回答：
+系统将这些判断汇合成一份可复核的决策材料，重点回答：
 
 - **市场机会**：目标市场是否存在需求，价格带和竞争强度如何？
 - **用户需求**：消费者在意什么，主要好评、差评和产品改进方向是什么？
@@ -73,9 +73,29 @@ flowchart LR
 
 当前 Streamlit 界面只公开受控 D1 `full_decision` 演示。用户上传的评论数据不会自动升级为完整商业决策。
 
-## 用户如何使用
+## 本地运行与使用
 
 当前产品形态是运行在用户电脑上的本地 Streamlit 应用，不是原生桌面程序，也不是已部署的公网服务。用户启动程序后在浏览器访问本机界面：
+
+### 准备环境
+
+- Python `3.13`
+- [`uv`](https://docs.astral.sh/uv/)
+
+```powershell
+python -m pip install uv
+uv sync --locked --extra dev
+```
+
+首次安装需要下载项目依赖，并不等同于免配置的一键安装。D1 完整演示和内置 R1 评论分析还要求本机已有固定版本的 BGE-M3 模型；模型路径和权重哈希由 `configs/models.yaml` 校验。缺少模型或未获许可的 R1 原始数据时，界面仍可启动，但对应分析不会伪造结果。
+
+### 启动界面
+
+```powershell
+uv run streamlit run src/cross_border_agent/app/streamlit_app.py
+```
+
+运行产物写入本地 `runtime/`，不会提交到 GitHub。在界面中的操作流程是：
 
 ```text
 填写审核人 ID
@@ -98,7 +118,7 @@ flowchart LR
 
 ## 谁在做决策：Python、ML、LLM 与人
 
-JIANMO 没有把最终决策交给 LLM。当前受控 D1 演示的 `llm_calls=0`，结构化建议在报告生成之前已经由 Python 确定。
+系统没有把最终决策交给 LLM。当前受控 D1 演示的 `llm_calls=0`，结构化建议在报告生成之前已经由 Python 确定。
 
 | 组成部分 | 实际职责 | 能否改变最终建议 |
 |---|---|---:|
@@ -145,28 +165,8 @@ M03–M08 结构化模块结果
 | 多模块失败可能污染完整决策 | 各模块独立到达终态，完整门禁统一汇合；任一必需证据缺失时跳过评分并生成缺口报告 |
 | 本地机器学习难以复现 | 固定 BGE-M3 revision、权重 SHA-256、KMeans 参数和随机种子，并保存运行元数据与产物哈希 |
 | 报告生成后可能被自动执行 | LangGraph 在报告节点强制 interrupt；审批校验 actor、版本、哈希和显式确认，导出是独立幂等动作 |
-| 私有数据和大型模型无法放入 CI | GitHub CI 运行 118 项自包含测试并收集 8 项 `local_assets` 测试；本机完整 126 项另行实际验证 |
+| 私有数据和大型模型无法放入 CI | GitHub CI 运行自包含测试并确认 `local_assets` 测试仍可收集；依赖本地数据与模型的完整验证另行执行和记录 |
 | Demo 容易被误解为商业结论 | 所有演示数据标记 `standard_demo` / `demo_only`，报告和 README 同时展示适用范围与禁止声明 |
-
-## 快速开始
-
-### 环境要求
-
-- Python `3.13`
-- [`uv`](https://docs.astral.sh/uv/)
-
-```powershell
-python -m pip install uv
-uv sync --locked --extra dev
-```
-
-### 启动本地界面
-
-```powershell
-uv run streamlit run src/cross_border_agent/app/streamlit_app.py
-```
-
-在界面中填写审核人 ID，启动 D1 技术演示，查看证据范围和报告，然后选择明确的审核动作。运行产物写入本地 `runtime/`，该目录不会提交到 GitHub。
 
 ## 数据与本地模型
 
@@ -198,17 +198,6 @@ uv run pytest
 
 `local_assets` 测试不会被计作 GitHub CI 已执行；CI 只验证它们仍可被正常收集。本地完整验证结果必须单独记录数据、模型、配置、环境和提交版本，不能用 CI 结果替代。
 
-## 仓库结构
-
-| 路径 | 内容 |
-|---|---|
-| `src/cross_border_agent/` | Schema、确定性 Tool、Service、LangGraph 工作流、Streamlit UI 和可观测性 |
-| `configs/` | 数据就绪、门禁、评分、模型、库存公式和报告模板配置 |
-| `demo/` | D1/D2 版本化技术演示输入、预期结果和运行说明 |
-| `data/` | R1 数据治理元数据；不可再分发的原始快照不在仓库中 |
-| `tests/` | 单元、集成、工作流、RAG、报告、审批和 UI 契约测试 |
-| `docs/` | 架构、Schema、Tool 契约、限制、验收标准和评估证据 |
-
 ## 设计与验证证据
 
 - [分阶段实施计划](ImplementationPlan.md)
@@ -221,14 +210,6 @@ uv run pytest
 - [M04 固定 1,000 条评论验证报告](docs/evaluation/M04_r1_fixed_sample_verification_2026-08-09.md)
 
 M04 固定样本验证在记录的本地环境中耗时 `44.114s`，其中 Embedding 为主要耗时。该数字只描述一次受控 POC，不是生产 SLA，也不能外推到完整数据集。
-
-## 限制与安全声明
-
-- 当前没有 Shopee、ERP/WMS、承运商、实时政策或价格 API 接入。
-- 当前不会自动上架、调价、采购、写库存或执行其他商业副作用。
-- 不得提交密钥、Token、连接字符串、未经许可的数据、个人信息、模型缓存或大型 Embedding。
-- 合规结果是证据检索与风险提示，不是法律、海关或平台合规保证。
-- 当前 T20 记录仍为 `MVP_NOT_ACCEPTED`；所有 MUST 证据和最终人工批准完成前，不得改写为生产可用。
 
 ## 许可证
 
