@@ -170,8 +170,162 @@ def test_wrong_market_expired_and_category_mismatch_are_refused() -> None:
     assert issues[0].code == "INSUFFICIENT_EVIDENCE"
 
 
+def test_category_mismatch_in_g1_is_refused() -> None:
+    header = ModuleInputHeader(
+        uuid4(),
+        uuid4(),
+        1,
+        RunMode.MODULE_ANALYSIS,
+        ModuleCode.M05,
+        AnalysisScope(claim_scope="PH demo"),
+        uuid4(),
+        "v1",
+        NOW,
+    )
+    readiness = DataReadinessResult(
+        header.readiness_id,
+        header.task_id,
+        header.scenario_id,
+        ModuleCode.M05,
+        ReadinessStatus.READY,
+        "v1",
+        NOW,
+        clean_data_refs=[uuid4()],
+        available_metrics=["policy_scope"],
+    )
+
+    result, evidence, issues = retrieve_compliance_evidence(
+        ComplianceInput(
+            header,
+            uuid4(),
+            "PH",
+            "demo",
+            {},
+            ["category", "mismatch"],
+            date(2026, 8, 4),
+        ),
+        readiness,
+        load_demo_policy_documents(FIXTURE, uuid4()),
+        DataBasis.STANDARD_DEMO,
+        NOW,
+    )
+
+    assert result.risk_level is RiskLevel.UNKNOWN
+    assert evidence == []
+    assert issues[0].code == "INSUFFICIENT_EVIDENCE"
+
+
+def test_conflicting_g1_sources_require_manual_review() -> None:
+    header = ModuleInputHeader(
+        uuid4(),
+        uuid4(),
+        1,
+        RunMode.MODULE_ANALYSIS,
+        ModuleCode.M05,
+        AnalysisScope(claim_scope="PH demo"),
+        uuid4(),
+        "v1",
+        NOW,
+    )
+    readiness = DataReadinessResult(
+        header.readiness_id,
+        header.task_id,
+        header.scenario_id,
+        ModuleCode.M05,
+        ReadinessStatus.READY,
+        "v1",
+        NOW,
+        clean_data_refs=[uuid4()],
+        available_metrics=["policy_scope"],
+    )
+
+    result, evidence, issues = retrieve_compliance_evidence(
+        ComplianceInput(
+            header,
+            uuid4(),
+            "PH",
+            "demo",
+            {},
+            ["conflict", "signal"],
+            date(2026, 8, 4),
+        ),
+        readiness,
+        load_demo_policy_documents(FIXTURE, uuid4()),
+        DataBasis.STANDARD_DEMO,
+        NOW,
+    )
+
+    assert result.risk_level is RiskLevel.UNKNOWN
+    assert result.needs_manual_review is True
+    assert {item.content_hash for item in evidence} == {
+        "demo-ph-conflict-prohibition-v1",
+        "demo-ph-conflict-guidance-v1",
+    }
+    assert issues[0].code == "NEEDS_MANUAL_REVIEW"
+
+
+def test_expired_g1_source_is_refused() -> None:
+    header = ModuleInputHeader(
+        uuid4(),
+        uuid4(),
+        1,
+        RunMode.MODULE_ANALYSIS,
+        ModuleCode.M05,
+        AnalysisScope(claim_scope="PH demo"),
+        uuid4(),
+        "v1",
+        NOW,
+    )
+    readiness = DataReadinessResult(
+        header.readiness_id,
+        header.task_id,
+        header.scenario_id,
+        ModuleCode.M05,
+        ReadinessStatus.READY,
+        "v1",
+        NOW,
+        clean_data_refs=[uuid4()],
+        available_metrics=["policy_scope"],
+    )
+
+    result, evidence, issues = retrieve_compliance_evidence(
+        ComplianceInput(
+            header,
+            uuid4(),
+            "PH",
+            "demo",
+            {},
+            ["expired", "legacy"],
+            date(2026, 8, 4),
+        ),
+        readiness,
+        load_demo_policy_documents(FIXTURE, uuid4()),
+        DataBasis.STANDARD_DEMO,
+        NOW,
+    )
+
+    assert result.risk_level is RiskLevel.UNKNOWN
+    assert evidence == []
+    assert issues[0].code == "INSUFFICIENT_EVIDENCE"
+
+
 def test_g1_fixture_declares_only_function_level_demo_cases() -> None:
     golden = json.loads(G1.read_text(encoding="utf-8"))
     assert golden["basis"] == "standard_demo"
     assert golden["business_validity"] == "function_only"
-    assert {case["name"] for case in golden["cases"]} == {"correct_hit", "wrong_market", "no_data"}
+    cases = {case["name"]: case for case in golden["cases"]}
+    assert set(cases) == {
+        "correct_hit",
+        "wrong_market",
+        "expired_source",
+        "category_mismatch",
+        "conflicting_sources",
+        "no_data",
+    }
+    assert cases["correct_hit"]["expected_document_ids"] == ["demo-ph-battery"]
+    assert cases["expired_source"]["expected_document_ids"] == []
+    assert cases["category_mismatch"]["expected_document_ids"] == []
+    assert cases["conflicting_sources"]["expected_document_ids"] == [
+        "demo-ph-conflict-prohibition",
+        "demo-ph-conflict-guidance",
+    ]

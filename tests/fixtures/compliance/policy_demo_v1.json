@@ -4,6 +4,10 @@
   "real_time": false,
   "business_validity": "function_only",
   "documents": [
-    {"document_id": "demo-ph-battery", "market": "PH", "document_type": "prohibited_product", "title": "Demo battery restriction", "effective_date": "2026-01-01", "content_ref": "demo/policies/ph-battery.md", "content_hash": "demo-ph-battery-v1", "applicable_categories": ["demo"]}
+    {"document_id": "demo-ph-battery", "market": "PH", "document_type": "prohibited_product", "title": "Demo battery restriction", "effective_date": "2026-01-01", "content_ref": "demo/policies/ph-battery.md", "content_hash": "demo-ph-battery-v1", "applicable_categories": ["demo"]},
+    {"document_id": "demo-ph-expired-legacy", "market": "PH", "document_type": "prohibited_product", "title": "Demo expired legacy policy", "effective_date": "2020-01-01", "expiry_date": "2021-01-01", "content_ref": "demo/policies/ph-expired-legacy.md", "content_hash": "demo-ph-expired-legacy-v1", "applicable_categories": ["demo"]},
+    {"document_id": "demo-ph-category-mismatch", "market": "PH", "document_type": "restricted_product", "title": "Demo category mismatch policy", "effective_date": "2026-01-01", "content_ref": "demo/policies/ph-category-mismatch.md", "content_hash": "demo-ph-category-mismatch-v1", "applicable_categories": ["medical_device"]},
+    {"document_id": "demo-ph-conflict-prohibition", "market": "PH", "document_type": "prohibited_product", "title": "Demo conflict signal prohibition", "effective_date": "2026-01-01", "content_ref": "demo/policies/ph-conflict-prohibition.md", "content_hash": "demo-ph-conflict-prohibition-v1", "applicable_categories": ["demo"]},
+    {"document_id": "demo-ph-conflict-guidance", "market": "PH", "document_type": "policy_notice", "title": "Demo conflict signal guidance", "effective_date": "2026-01-01", "content_ref": "demo/policies/ph-conflict-guidance.md", "content_hash": "demo-ph-conflict-guidance-v1", "applicable_categories": ["demo"]}
   ]
 }

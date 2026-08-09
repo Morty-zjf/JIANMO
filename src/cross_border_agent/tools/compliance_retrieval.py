@@ -48,6 +48,11 @@ def load_demo_policy_documents(path: Path, source_ref) -> list[PolicyDocument]:
             item["content_hash"],
             "demo_only",
             source_ref,
+            expiry_date=(
+                date.fromisoformat(item["expiry_date"])
+                if item.get("expiry_date") is not None
+                else None
+            ),
             applicable_categories=item.get("applicable_categories", []),
         )
         for item in payload["documents"]
