@@ -12,6 +12,8 @@ from cross_border_agent.app.service import (
     build_approval_command,
     build_d1_workflow,
     build_m04_workflow,
+    build_r1_m04_workflow,
+    csv_headers_from_content,
     export_current_report,
     read_current_report,
     save_m04_upload,
@@ -38,7 +40,8 @@ def main() -> None:
         workflow = st.session_state.get("workflow")
         if isinstance(state, dict) and workflow is not None:
             _render_state(state)
-            _render_review(workflow, str(st.session_state["workflow_key"]), state, actor_id)
+            if isinstance(state.get("report_header"), dict):
+                _render_review(workflow, str(st.session_state["workflow_key"]), state, actor_id)
         return
     st.caption("Data basis: standard_demo · real_time: false · technical_demo_sufficient: true")
     st.text_area(
@@ -60,24 +63,56 @@ def main() -> None:
     if not isinstance(state, dict) or workflow is None:
         return
     _render_state(state)
-    _render_review(workflow, str(st.session_state["workflow_key"]), state, actor_id)
+    if isinstance(state.get("report_header"), dict):
+        _render_review(workflow, str(st.session_state["workflow_key"]), state, actor_id)
 
 
 def _render_m04_start(actor_id: str) -> None:
     st.selectbox("Module", ("M04 review analysis",), disabled=True)
+    dataset_kind = st.radio(
+        "Dataset",
+        ("Registered R1 local snapshot", "Temporary CSV upload"),
+        help="The registered snapshot carries its approved local-POC source and permission record.",
+    )
+    if dataset_kind == "Registered R1 local snapshot":
+        st.info(
+            "R1 local POC snapshot: review-wide analysis only; "
+            "product and market claims are disabled. Username and label are excluded."
+        )
+        if st.button("Start registered R1 analysis", type="primary"):
+            try:
+                now = datetime.now(timezone.utc)
+                workflow = build_r1_m04_workflow(PATHS, actor_id, now)
+                key = f"m04-r1-{now.timestamp():.6f}"
+                result = workflow.run(key)
+                st.session_state["workflow"] = workflow
+                st.session_state["workflow_key"] = key
+                st.session_state["state"] = result.state
+                st.success("R1 analysis reached its current review or input-required state.")
+            except (ValueError, RuntimeError) as error:
+                st.error(str(error))
+        return
+
     upload = st.file_uploader("Review CSV", type=["csv"])
     source_name = st.text_input("Source name")
     license_or_permission = st.text_input("License or permission declaration")
     st.info("This upload runs M04 only and never upgrades to a full decision.")
+    field_mapping = _render_field_mapping(upload)
     if st.button("Start M04 analysis", type="primary"):
-        if upload is None:
-            st.error("A review CSV is required.")
+        if upload is None or field_mapping is None:
+            st.error("A review CSV with rating and review text mappings is required.")
             return
         try:
             now = datetime.now(timezone.utc)
             asset_path = save_m04_upload(PATHS, upload.name, upload.getvalue())
             workflow = build_m04_workflow(
-                PATHS, actor_id, asset_path, source_name, license_or_permission, now
+                PATHS,
+                actor_id,
+                asset_path,
+                source_name,
+                license_or_permission,
+                now,
+                field_mapping,
             )
             key = f"m04-{now.timestamp():.6f}"
             result = workflow.run(key)
@@ -87,6 +122,36 @@ def _render_m04_start(actor_id: str) -> None:
             st.success("M04 workflow reached its current review or input-required state.")
         except (ValueError, RuntimeError) as error:
             st.error(str(error))
+
+
+def _render_field_mapping(upload: object | None) -> dict[str, str] | None:
+    if upload is None:
+        return None
+    try:
+        headers = csv_headers_from_content(upload.getvalue())
+    except ValueError:
+        st.error("The CSV must be UTF-8 with one non-empty header row.")
+        return None
+    st.caption(
+        "Map the CSV columns to the fields used by M04. "
+        "Mapping is explicit; no column meaning is guessed."
+    )
+    rating = st.selectbox(
+        "Rating column",
+        headers,
+        index=headers.index("Rating") if "Rating" in headers else 0,
+        key="m04_rating",
+    )
+    review_text = st.selectbox(
+        "Review text column",
+        headers,
+        index=headers.index("Comment") if "Comment" in headers else min(1, len(headers) - 1),
+        key="m04_review_text",
+    )
+    if rating == review_text:
+        st.error("Rating and review text must use different CSV columns.")
+        return None
+    return {"rating": rating, "review_text": review_text}
 
 
 def _render_state(state: dict[str, object]) -> None:

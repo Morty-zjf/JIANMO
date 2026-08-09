@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import csv
+import io
+import json
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -30,6 +33,8 @@ from cross_border_agent.storage import ArtifactStore
 from cross_border_agent.storage.hashing import content_hash
 from cross_border_agent.tools.approvals import ApprovalResult
 from cross_border_agent.tools.report_export import ExportReceipt, export_approved_report
+
+R1_FIELD_MAPPING = {"rating": "Rating", "review_text": "Comment"}
 
 
 @dataclass(frozen=True)
@@ -89,10 +94,13 @@ def build_m04_workflow(
     source_name: str,
     license_or_permission: str,
     requested_at: datetime,
+    field_mapping: dict[str, str],
 ) -> M04Workflow:
     """Construct only the existing M04 Graph from an explicit user upload declaration."""
     if not actor_id.strip() or not source_name.strip() or not license_or_permission.strip():
         raise ValueError("CONTRACT_VALIDATION_ERROR")
+    if not {"rating", "review_text"} <= set(field_mapping):
+        raise ValueError("FIELD_MAPPING_REQUIRED: rating and review text are required")
     source_id = uuid4()
     request = AnalysisRequest(
         task_id=uuid4(),
@@ -119,14 +127,7 @@ def build_m04_workflow(
                 "user_upload_v1",
             ),
             asset_path=asset_path,
-            field_mapping={
-                "review_id": "review_id",
-                "product_id": "product_id",
-                "market": "market",
-                "review_text": "review_text",
-                "rating": "rating",
-                "review_time": "review_time",
-            },
+            field_mapping=field_mapping,
             schema_version="ui_m04_upload_v1",
             readiness_config_path=(
                 paths.project_root / "configs" / "readiness" / "module_rules.yaml"
@@ -140,6 +141,56 @@ def build_m04_workflow(
         ),
         paths.checkpoint_root,
     )
+
+
+def build_r1_m04_workflow(
+    paths: ApplicationPaths, actor_id: str, requested_at: datetime
+) -> M04Workflow:
+    """Build M04 from the registered local R1 snapshot and its approved POC metadata."""
+    metadata_path = paths.project_root / "data" / "r1_asset_metadata.json"
+    asset_path = paths.project_root / "data" / "raw" / "shopee_comment_datasets_annotated.csv"
+    try:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        asset_metadata = metadata["asset"]
+        license_metadata = metadata["license"]
+    except (KeyError, OSError, json.JSONDecodeError) as error:
+        raise ValueError("R1_DATASET_METADATA_ERROR") from error
+    if not asset_path.is_file():
+        raise ValueError("R1_DATASET_NOT_AVAILABLE")
+    return build_m04_workflow(
+        paths,
+        actor_id,
+        asset_path,
+        str(asset_metadata["source"]),
+        str(license_metadata["permission_status"]),
+        requested_at,
+        R1_FIELD_MAPPING,
+    )
+
+
+def csv_headers(asset_path: Path) -> list[str]:
+    """Read UTF-8 CSV headers only; semantic mapping always remains explicit."""
+    try:
+        with asset_path.open(encoding="utf-8-sig", newline="") as stream:
+            headers = next(csv.reader(stream), [])
+    except (OSError, UnicodeDecodeError, csv.Error) as error:
+        raise ValueError("CSV_HEADER_READ_ERROR") from error
+    return _validate_csv_headers(headers)
+
+
+def csv_headers_from_content(content: bytes) -> list[str]:
+    try:
+        headers = next(csv.reader(io.StringIO(content.decode("utf-8-sig"))), [])
+    except (UnicodeDecodeError, csv.Error) as error:
+        raise ValueError("CSV_HEADER_READ_ERROR") from error
+    return _validate_csv_headers(headers)
+
+
+def _validate_csv_headers(headers: list[str]) -> list[str]:
+    normalized = [header.strip() for header in headers]
+    if not normalized or not all(normalized) or len(set(normalized)) != len(normalized):
+        raise ValueError("CSV_HEADER_READ_ERROR")
+    return normalized
 
 
 def build_approval_command(

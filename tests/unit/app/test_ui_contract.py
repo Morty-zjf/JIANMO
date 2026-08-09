@@ -5,10 +5,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from cross_border_agent.app.service import (
+    R1_FIELD_MAPPING,
     ApplicationPaths,
     build_d1_request,
     build_d1_workflow,
     build_m04_workflow,
+    build_r1_m04_workflow,
+    csv_headers,
     save_m04_upload,
 )
 from cross_border_agent.observability import summarize_workflow_state
@@ -65,9 +68,24 @@ def test_application_service_starts_the_existing_d1_graph(tmp_path: Path) -> Non
     assert result.state["stage"] == "N12W"
 
 
-def test_m04_upload_stays_in_module_analysis_scope(tmp_path: Path) -> None:
+def test_registered_r1_mapping_matches_the_known_snapshot_headers() -> None:
+    project_root = Path(__file__).parents[3]
+
+    headers = csv_headers(project_root / "data" / "raw" / "shopee_comment_datasets_annotated.csv")
+    workflow = build_r1_m04_workflow(
+        ApplicationPaths(project_root, project_root / "runtime"),
+        "reviewer",
+        datetime(2026, 8, 5, tzinfo=timezone.utc),
+    )
+
+    assert R1_FIELD_MAPPING == {"rating": "Rating", "review_text": "Comment"}
+    assert set(R1_FIELD_MAPPING.values()) <= set(headers)
+    assert workflow.__class__.__name__ == "M04Workflow"
+
+
+def test_m04_upload_uses_explicit_mapping_and_stays_in_module_scope(tmp_path: Path) -> None:
     paths = ApplicationPaths(Path(__file__).parents[3], tmp_path / "runtime")
-    asset_path = save_m04_upload(paths, "reviews.csv", b"review_text\nruntime test\n")
+    asset_path = save_m04_upload(paths, "reviews.csv", b"Rating,Comment\n5,runtime test\n")
 
     workflow = build_m04_workflow(
         paths,
@@ -76,6 +94,7 @@ def test_m04_upload_stays_in_module_analysis_scope(tmp_path: Path) -> None:
         "user supplied fixture",
         "user_declared",
         datetime(2026, 8, 5, tzinfo=timezone.utc),
+        {"rating": "Rating", "review_text": "Comment"},
     )
 
     assert asset_path.parent == paths.uploads_root
